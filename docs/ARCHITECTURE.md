@@ -104,7 +104,7 @@ These are the properties the v1 review found missing. Each has regression tests 
 3. **Every state change passes its guard first** (`requireRoom`, `requireHost`, `requirePhase`, …). No mutation happens before authorization.
 4. **No message to a player contains another player's hand.** All match data leaves the server through `engine.viewFor(state, playerId)`.
 5. **All game outcomes are computed by the engine.**
-6. **Timers cannot act on stale state.** Every scheduled callback carries the room's `version` and does nothing if it changed (§6.6).
+6. **Timers cannot act on stale state.** Every scheduled callback does nothing if its room is gone, and checks that what it was scheduled for still holds (§6.6).
 7. **There is exactly one code path that removes a player from a room**, and it is idempotent.
 
 ---
@@ -401,13 +401,15 @@ sequenceDiagram
 Every timer is created through one helper:
 
 ```ts
-schedule(room, delayMs, fn); // captures room.code + room.version;
-// on fire: if room gone or version changed → no-op
+schedule(room, delayMs, fn); // tracked on the room; on fire: no-op if the room was deleted;
+// exceptions are logged, never thrown
 ```
+
+Each callback also checks the specific thing it was scheduled for. A trick or hand pause advances only if `room.match` is still the exact (immutable) state it was scheduled with, so a pause scheduled before the match was abandoned or moved on does nothing. (A check on `room.version` would be too broad: a player disconnecting bumps the version and would cancel an unrelated pause.) Join-request expiry and the reconnect grace timer are cancelled directly when the request is answered or the player returns.
 
 All timers for a room are tracked so they can be cleared when the room is deleted.
 
-Because Node runs handlers one at a time and each handler is synchronous with respect to room state, there are no race conditions between actions; the version check covers the only async path (timers).
+Because Node runs handlers one at a time and each handler is synchronous with respect to room state, there are no race conditions between actions; the timer checks above cover the only async path.
 
 ### 6.7 Socket handler pipeline
 
