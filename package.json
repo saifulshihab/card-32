@@ -1,30 +1,36 @@
 {
   "name": "card-32",
-  "version": "1.0.0",
-  "description": "A card game",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "A real-time multiplayer trick-taking card game",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "postinstall": "husky install",
-    "start:web": "lerna exec --scope @card-32/web -- yarn dev",
-    "start:server": "lerna exec --scope @card-32/server -- yarn dev",
-    "lerna:bootstrap": "lerna bootstrap",
-    "typecheck:web": "lerna exec --scope @card-32/web -- yarn typecheck",
-    "test:web": "lerna exec --scope @card-32/web -- yarn test && lerna exec --scope @card-32/web -- yarn test:coverage",
-    "typecheck:server": "lerna exec --scope @card-32/server -- yarn typecheck",
-    "test:server": "lerna exec --scope @card-32/server -- yarn test && lerna exec --scope @card-32/server -- yarn test:coverage",
-    "build": "lerna exec --scope @card-32/web -- yarn build && lerna exec --scope @card-32/server -- yarn build"
+    "prepare": "husky",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "lint": "biome check .",
+    "lint:ci": "biome ci .",
+    "format": "biome check --write .",
+    "check": "biome check . && turbo run typecheck test build"
   },
   "author": "Saiful Islam Shihab",
   "license": "ISC",
   "devDependencies": {
-    "@commitlint/cli": "^16.2.3",
-    "@commitlint/config-conventional": "^16.2.1",
-    "husky": "^7.0.4",
-    "lerna": "^5.1.4",
-    "prettier": "^2.6.0"
-  },
-  "workspaces": [
-    "packages/*"
-  ]
+    "@biomejs/biome": "^2.6.10",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "husky": "^9.1.7",
+    "turbo": "^2.11.13",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
 }

@@ -1,25 +1,45 @@
 # Card-32
+
 <img src="https://mir-cdn.behance.net/v1/rendition/project_modules/1400/57b721156406329.6366812712504.png" alt="screenshot" />
 
-## Installation
-Go to root dir & run the following commands to run the project on localhost:
-```js
-yarn
-yarn lerna:bootstrap
+> **v2 rewrite in progress** on the `v2` branch. The design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> The v1 code in `packages/server`, `packages/web` and `packages/common` is kept for reference until the cut-over and is not part of the v2 workspace. To run v1, use the `dev` branch.
 
-// run project
-yarn start:web (run client side)
-yarn start:server (run server)
+## Development
+
+Requirements: Node 24 (see `.nvmrc`; Node 22.12+ works) and pnpm, via Corepack:
+
+```sh
+corepack enable        # once; puts pnpm on your PATH
+pnpm install
 ```
 
-## Stack
-- Front-End: React.js, React DnD, Tailwind CSS, TypeScript
-- Back-End: Express, Socket.io, TypeScript
+| Command              | What it does                         |
+| -------------------- | ------------------------------------ |
+| `pnpm dev`           | Run all apps in watch mode           |
+| `pnpm test`          | Run all tests                        |
+| `pnpm test:coverage` | Run all tests with coverage          |
+| `pnpm typecheck`     | Type-check every package             |
+| `pnpm lint`          | Lint and check formatting (Biome)    |
+| `pnpm format`        | Fix lint and formatting issues       |
+| `pnpm build`         | Build everything                     |
+| `pnpm check`         | Lint, then typecheck, test and build |
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and are checked on commit.
+
+## Workspace
+
+| Path                | Package             | Purpose                                             |
+| ------------------- | ------------------- | --------------------------------------------------- |
+| `packages/engine`   | `@card-32/engine`   | Game rules as a pure state machine                  |
+| `packages/protocol` | `@card-32/protocol` | Shared zod schemas, socket event types, error codes |
+| `apps/server`       | `@card-32/server`   | Socket.IO game server (coming in step 4)            |
+| `apps/web`          | `@card-32/web`      | React client (coming in step 5)                     |
 
 ## Attribution
+
 <a href="https://fontawesome.com/icons" title="Card 32 game icons">Icons from Font Awesome</a>
 <br />
 <a href="https://www.flaticon.com/free-icons/card-game" title="Card 32 game icons">Logo & favicon from Freepik - Flaticon</a>
-
 
 Copyright © 2022. All Rights Reserved by Saiful Islam Shihab.

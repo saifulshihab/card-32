@@ -1,0 +1,13 @@
+# v1 packages (packages/server, packages/web, packages/common) are kept for
+# reference until the v2 cut-over and are deliberately not part of the workspace.
+packages:
+  - apps/*
+  - packages/engine
+  - packages/protocol
+
+# Shared tool versions; packages reference these as "catalog:".
+catalog:
+  "@types/node": ^24.0.0
+  "@vitest/coverage-v8": ^5.1.2
+  typescript: ^7.0.2
+  vitest: ^5.1.2

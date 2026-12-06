@@ -1,3 +1,22 @@
-node_modules
+# dependencies
+node_modules/
 
-error.log
+# this repo uses pnpm; ignore lockfiles from other package managers
+package-lock.json
+yarn.lock
+
+# build and tool output
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# test output
+playwright-report/
+test-results/
+
+# env and logs
+.env
+.env.*
+!.env.example
+*.log
