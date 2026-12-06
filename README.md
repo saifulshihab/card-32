@@ -2,8 +2,7 @@
 
 <img src="https://mir-cdn.behance.net/v1/rendition/project_modules/1400/57b721156406329.6366812712504.png" alt="screenshot" />
 
-> **v2 rewrite in progress** on the `v2` branch. The design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-> The v1 code in `packages/server`, `packages/web` and `packages/common` is kept for reference until the cut-over and is not part of the v2 workspace. To run v1, use the `dev` branch.
+The design, rules and protocol are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Development
 

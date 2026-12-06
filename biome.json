@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!packages/server", "!packages/web", "!packages/common"]
+    "includes": ["**"]
   },
   "formatter": {
     "enabled": true,

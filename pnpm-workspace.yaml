@@ -1,5 +1,3 @@
-# v1 packages (packages/server, packages/web, packages/common) are kept for
-# reference until the v2 cut-over and are deliberately not part of the workspace.
 packages:
   - apps/*
   - packages/engine
