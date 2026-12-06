@@ -1,0 +1,156 @@
+@import "@fontsource/fira-sans/400.css";
+@import "@fontsource/fira-sans/600.css";
+@import "@fontsource/fira-sans/800.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #019267;
+  --color-primary-strong: #01b07c;
+  --color-felt: #0f3d31;
+  --color-felt-edge: #0a2b22;
+  --color-card: #fafafa;
+  --color-ink: #18181b;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-zinc-900 font-sans text-zinc-100 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-strong;
+  }
+}
+
+@utility gradient-text {
+  background: linear-gradient(45deg, rgb(123 0 222), rgb(255 126 0));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The table: felt with a darker rim, lit from the middle. */
+@utility felt {
+  background:
+    radial-gradient(ellipse at center, rgb(255 255 255 / 0.06), transparent 65%), var(--color-felt);
+  box-shadow:
+    inset 0 0 0 10px var(--color-felt-edge),
+    inset 0 0 60px rgb(0 0 0 / 0.45);
+}
+
+/* Card backs reuse the v1 artwork. */
+@utility card-back {
+  background-color: #2b2b31;
+  background-image: url("./card-back.png");
+  background-size: cover;
+  background-position: center;
+}
+
+/* v1's "Play now" button: a gradient frame whose corner brackets grow on hover. */
+.play-now {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  height: 3.5rem;
+  width: 10rem;
+  border: 1px solid;
+  border-image-slice: 1;
+  border-image-source: linear-gradient(to left, #743ad5, #d53a9d);
+  background: var(--color-zinc-800);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.play-now::before,
+.play-now::after {
+  content: "";
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: inherit;
+  transition: all 0.5s;
+}
+.play-now::before {
+  top: -15px;
+  left: -15px;
+  border-width: 1px 0 0 1px;
+}
+.play-now::after {
+  bottom: -15px;
+  right: -15px;
+  border-width: 0 1px 1px 0;
+}
+.play-now:hover::before,
+.play-now:hover::after {
+  width: calc(100% + 30px);
+  height: calc(100% + 30px);
+}
+
+/* Motion that answers game events: a card arriving, a trick revealing, the winner lifting. */
+@keyframes card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+}
+@keyframes winner-lift {
+  to {
+    transform: translateY(-10px) scale(1.06);
+    box-shadow:
+      0 0 0 3px var(--color-primary-strong),
+      0 14px 24px rgb(0 0 0 / 0.5);
+  }
+}
+
+@utility winner-glow {
+  transform: translateY(-10px) scale(1.06);
+  box-shadow:
+    0 0 0 3px var(--color-primary-strong),
+    0 14px 24px rgb(0 0 0 / 0.5);
+}
+
+@utility animate-card-arrive {
+  animation: card-arrive 180ms ease-out;
+}
+@utility animate-winner {
+  animation: winner-lift 260ms 420ms ease-out forwards;
+}
+
+.flip {
+  perspective: 600px;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 420ms ease;
+}
+.flip[data-revealed="true"] .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.flip-face-front {
+  transform: rotateY(180deg);
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must override every animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override every animation */
