@@ -1,6 +1,6 @@
 # Card-32 v2 — Architecture
 
-Status: **Draft for review** · Branch: `v2` · Replaces: `packages/server`, `packages/web`, `packages/common` (v1)
+Status: **Implemented** (branch `v2`; staging deploy pending) · Replaced the v1 `packages/server`, `packages/web` and `packages/common`
 
 This document defines the game rules, system architecture, wire protocol and engineering setup for the v2 rewrite of Card-32. It is the reference for implementation: if code and this document disagree, one of them is a bug.
 
@@ -448,13 +448,14 @@ The wrapper, in order:
 
 `config.ts` parses `process.env` with zod at startup and exits with a readable error if anything is wrong. Nothing else reads `process.env`.
 
-| Variable          | Default                                | Notes                                                                                    |
-| ----------------- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `PORT`            | `5000`                                 |                                                                                          |
-| `NODE_ENV`        | `development`                          |                                                                                          |
-| `ALLOWED_ORIGINS` | `http://localhost:5173` in development | Comma-separated. **Required** in production. Applied to both Fastify CORS and Socket.IO. |
-| `LOG_LEVEL`       | `info`                                 |                                                                                          |
-| `TRUST_PROXY`     | `false`                                | Needed for correct per-IP rate limits behind a proxy.                                    |
+| Variable              | Default                                | Notes                                                                                    |
+| --------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `PORT`                | `5000`                                 |                                                                                          |
+| `NODE_ENV`            | `development`                          |                                                                                          |
+| `ALLOWED_ORIGINS`     | `http://localhost:5173` in development | Comma-separated. **Required** in production. Applied to both Fastify CORS and Socket.IO. |
+| `LOG_LEVEL`           | `info`                                 |                                                                                          |
+| `TRUST_PROXY`         | `false`                                | Needed for correct per-IP rate limits behind a proxy.                                    |
+| `SESSIONS_PER_MINUTE` | `10`                                   | `POST /sessions` per IP per minute. Raised only for the end-to-end test server.          |
 
 In development, env files are loaded by Node itself (`node --env-file-if-exists=.env`), so there is no import-order problem. `.env.example` lives in `apps/server/`.
 
@@ -664,12 +665,12 @@ The Socket.IO client reconnects automatically with the same `auth.token`. On `se
 
 1. `pnpm install --frozen-lockfile`
 2. `turbo run lint typecheck test build` (Turbo cache keyed on inputs)
-3. Separate job: build, start server and web preview, run Playwright; upload traces on failure.
+3. Separate `e2e` job: installs Playwright's Chromium, starts the server and web app on test ports (5100, 5174), runs `e2e/`, and uploads the report and traces on failure. Locally, `pnpm e2e` drives the installed Chrome instead, so no browser download is needed.
 
 **Deployment**
 
-- `web`: static build on Netlify (as today), `VITE_SERVER_URL` set per environment.
-- `server`: one Node process on a host with WebSocket support (e.g. Fly.io, Render, Railway), health check on `/healthz`, `ALLOWED_ORIGINS` set to the web origin.
+- `web`: static build on Netlify, configured by `netlify.toml` at the repository root. Set `VITE_SERVER_URL` in the site's environment to the server's public URL (read at build time).
+- `server`: the image from `apps/server/Dockerfile` (build context: repository root), on any host with WebSocket support (e.g. Fly.io, Render, Railway). It runs as the `node` user, exposes port 5000 with a `/healthz` health check, and needs `ALLOWED_ORIGINS` set to the web origin. The runtime image holds only `dist/` and the npm runtime dependencies (`pnpm deploy --prod`).
 - One instance only (state is in memory). See §13 for scaling.
 
 ---
@@ -689,7 +690,7 @@ The Socket.IO client reconnects automatically with the same `auth.token`. On `se
 
 ## 14. Implementation plan
 
-Each phase ends with green CI.
+Each phase ends with green CI. Steps 1–6 are done on `v2` except the staging deploy and play-test, and the merge into `dev`.
 
 1. **Scaffold** — pnpm workspace, Turborepo, Biome, `tsconfig.base.json`, Vitest, CI. v1 packages stay untouched until step 6.
 2. **`engine`** — rules, scoring, views, property tests. No UI or server needed to verify the game.
@@ -700,16 +701,16 @@ Each phase ends with green CI.
 
 ### Feature parity checklist (v1 → v2)
 
-- [ ] Landing page
-- [ ] Rooms list with live updates
-- [ ] Global chat with emoji picker
-- [ ] Create room / join by code / join from list
-- [ ] Join requests: approve, reject, expire; auto-accept setting
-- [ ] Room chat
-- [ ] Room settings (reveal delay, auto-accept)
-- [ ] Host migration on leave
-- [ ] Deal, bid, play tricks, trick reveal animation
-- [ ] Leaderboard / standings
+- [x] Landing page
+- [x] Rooms list with live updates
+- [x] Global chat with emoji picker
+- [x] Create room / join by code / join from list
+- [x] Join requests: approve, reject, expire; auto-accept setting
+- [x] Room chat
+- [x] Room settings (reveal delay, auto-accept)
+- [x] Host migration on leave
+- [x] Deal, bid, play tricks, trick reveal animation
+- [x] Leaderboard / standings
 
 New in v2: turn order · bid-based scoring · multi-hand matches · reconnect after refresh · private (unlisted) rooms · kick · hand summary screen.
 
