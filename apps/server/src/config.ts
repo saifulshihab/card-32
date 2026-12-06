@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"] as const;
-const DEV_ORIGINS = ["http://localhost:5173"];
+const DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"];
 
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(0).max(65_535).default(5000),

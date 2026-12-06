@@ -7,7 +7,7 @@ describe("loadConfig", () => {
       port: 5000,
       host: "0.0.0.0",
       nodeEnv: "development",
-      allowedOrigins: ["http://localhost:5173"],
+      allowedOrigins: ["http://localhost:5173", "http://127.0.0.1:5173"],
       logLevel: "info",
       trustProxy: false,
     });
