@@ -230,12 +230,6 @@ importers:
 
   apps/server:
     dependencies:
-      '@card-32/engine':
-        specifier: workspace:*
-        version: link:../../packages/engine
-      '@card-32/protocol':
-        specifier: workspace:*
-        version: link:../../packages/protocol
       '@fastify/cors':
         specifier: ^11.4.3
         version: 11.4.3
@@ -252,6 +246,12 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@card-32/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@card-32/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
