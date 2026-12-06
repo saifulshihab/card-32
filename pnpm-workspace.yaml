@@ -4,6 +4,7 @@ packages:
   - apps/*
   - packages/engine
   - packages/protocol
+  - e2e
 
 # Shared tool versions; packages reference these as "catalog:".
 catalog:
@@ -17,3 +18,7 @@ catalog:
 # optional platform package, so it is not needed.
 allowBuilds:
   esbuild: false
+
+permissions:
+  tsdown:
+    skills: false

@@ -18,7 +18,8 @@
     "lint": "biome check .",
     "lint:ci": "biome ci .",
     "format": "biome check --write .",
-    "check": "biome check . && turbo run typecheck test build"
+    "check": "biome check . && turbo run typecheck test build",
+    "e2e": "pnpm --filter @card-32/e2e e2e"
   },
   "author": "Saiful Islam Shihab",
   "license": "ISC",
