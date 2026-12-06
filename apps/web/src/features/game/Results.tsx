@@ -7,7 +7,7 @@ import { Button } from "../../ui/Button";
 import { formatPoints, type SeatInfo } from "./model";
 
 const panel =
-  "animate-card-arrive w-[min(92vw,26rem)] rounded-xl border border-zinc-700 bg-zinc-900/95 p-5 shadow-2xl backdrop-blur";
+  "animate-card-arrive w-full max-w-[26rem] rounded-xl border border-zinc-700 bg-zinc-900/95 p-5 shadow-2xl backdrop-blur";
 
 /** Shown on the table between hands. */
 export function HandSummary({ match, seats }: { match: MatchView; seats: readonly SeatInfo[] }) {

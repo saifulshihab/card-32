@@ -19,11 +19,17 @@ import { HandSummary, Standings } from "./Results";
 import { SeatPlate } from "./SeatPlate";
 import { TABLE_DROP_ID, TrickArea } from "./TrickArea";
 
-const seatArea: Record<Exclude<TablePosition, "bottom">, string> = {
-  top: "col-start-2 row-start-1 self-start",
-  left: "col-start-1 row-start-2 justify-self-start",
-  right: "col-start-3 row-start-2 justify-self-end",
+type OpponentPosition = Exclude<TablePosition, "bottom">;
+
+/** Where each opponent sits on the table grid (from `sm`). */
+const seatArea: Record<OpponentPosition, string> = {
+  top: "sm:col-start-2 sm:row-start-1 sm:self-start",
+  left: "sm:col-start-1 sm:row-start-2 sm:justify-self-start",
+  right: "sm:col-start-3 sm:row-start-2 sm:justify-self-end",
 };
+
+/** On phones the opponents sit in one row, in turn order after you. */
+const rowOrder: OpponentPosition[] = ["left", "top", "right"];
 
 export function GameTable({
   room,
@@ -36,6 +42,7 @@ export function GameTable({
 }) {
   const seats = useMemo(() => seatInfos(room, match), [room, match]);
   const me = seats.find((s) => s.isYou) as SeatInfo;
+  const opponents = rowOrder.flatMap((position) => seats.filter((s) => s.position === position));
   const myTurnToPlay = isMyTurn(match, "playing");
   const [selected, setSelected] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -73,29 +80,32 @@ export function GameTable({
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <div className="flex h-full min-h-0 flex-col">
-        <div className="felt relative m-2 grid min-h-[26rem] flex-1 grid-cols-[1fr_auto_1fr] grid-rows-[auto_1fr_auto] items-center gap-2 rounded-[2.5rem] p-6 sm:m-4">
-          <p className="absolute top-5 left-7 text-sm text-white/70 tabular">
+        {/*
+          Phones: one column (opponents in a row, then the trick, then you).
+          From `sm`: a table with the opponents around the trick. The opponents' wrapper
+          switches to `display: contents` so its children join the table grid.
+        */}
+        <div className="felt relative m-2 flex flex-1 flex-col items-center gap-3 rounded-3xl p-3 sm:m-4 sm:grid sm:min-h-104 sm:grid-cols-[1fr_auto_1fr] sm:grid-rows-[auto_1fr_auto] sm:gap-2 sm:rounded-[2.5rem] sm:p-6">
+          <p className="self-start text-white/70 text-xs tabular sm:absolute sm:top-5 sm:left-7 sm:text-sm">
             Hand {match.handNumber} of {match.handsPerMatch}
             {match.phase === "handComplete" || match.phase === "matchComplete" ? null : (
               <>
-                <br />
+                <br className="hidden sm:inline" />
+                <span className="sm:hidden">, </span>
                 Trick {currentTrickNumber(match)} of 8
               </>
             )}
           </p>
 
-          {seats
-            .filter((s) => !s.isYou)
-            .map((s) => (
-              <div
-                key={s.seat}
-                className={seatArea[s.position as Exclude<TablePosition, "bottom">]}
-              >
+          <div className="grid w-full grid-cols-3 gap-1.5 sm:contents">
+            {opponents.map((s) => (
+              <div key={s.seat} className={`min-w-0 ${seatArea[s.position as OpponentPosition]}`}>
                 <SeatPlate info={s} />
               </div>
             ))}
+          </div>
 
-          <div className="col-start-2 row-start-2 grid place-items-center">
+          <div className="grid w-full place-items-center sm:col-start-2 sm:row-start-2 sm:w-auto">
             {match.phase === "handComplete" ? (
               <HandSummary match={match} seats={seats} />
             ) : match.phase === "matchComplete" ? (
@@ -105,7 +115,7 @@ export function GameTable({
             )}
           </div>
 
-          <div className="col-start-2 row-start-3 self-end">
+          <div className="sm:col-start-2 sm:row-start-3 sm:self-end">
             <SeatPlate info={me} />
           </div>
         </div>

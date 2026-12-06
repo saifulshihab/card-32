@@ -48,7 +48,7 @@ function Shell() {
       <ReconnectingBanner />
       <ReplacedOverlay />
       <Toaster
-        position="bottom-left"
+        position="top-center"
         toastOptions={{
           duration: 3500,
           style: { background: "#27272a", color: "#fafafa", borderRadius: "8px" },
