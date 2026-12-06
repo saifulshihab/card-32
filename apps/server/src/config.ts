@@ -1,4 +1,5 @@
 // The only module that reads process.env. See docs/ARCHITECTURE.md §6.9.
+import { SESSION_CREATE_PER_MINUTE } from "@card-32/protocol";
 import { z } from "zod";
 
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"] as const;
@@ -11,6 +12,7 @@ const EnvSchema = z.object({
   ALLOWED_ORIGINS: z.string().optional(),
   LOG_LEVEL: z.enum(LOG_LEVELS).default("info"),
   TRUST_PROXY: z.stringbool().default(false),
+  SESSIONS_PER_MINUTE: z.coerce.number().int().min(1).default(SESSION_CREATE_PER_MINUTE),
 });
 
 export interface Config {
@@ -20,6 +22,8 @@ export interface Config {
   readonly allowedOrigins: readonly string[];
   readonly logLevel: (typeof LOG_LEVELS)[number];
   readonly trustProxy: boolean;
+  /** `POST /sessions` requests allowed per IP per minute. */
+  readonly sessionsPerMinute: number;
 }
 
 export class ConfigError extends Error {
@@ -49,5 +53,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     allowedOrigins: origins.length > 0 ? origins : DEV_ORIGINS,
     logLevel: e.LOG_LEVEL,
     trustProxy: e.TRUST_PROXY,
+    sessionsPerMinute: e.SESSIONS_PER_MINUTE,
   };
 }

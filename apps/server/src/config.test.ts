@@ -10,6 +10,7 @@ describe("loadConfig", () => {
       allowedOrigins: ["http://localhost:5173", "http://127.0.0.1:5173"],
       logLevel: "info",
       trustProxy: false,
+      sessionsPerMinute: 10,
     });
   });
 
@@ -22,6 +23,7 @@ describe("loadConfig", () => {
         ALLOWED_ORIGINS: "https://card32.example, https://www.card32.example ,",
         LOG_LEVEL: "warn",
         TRUST_PROXY: "true",
+        SESSIONS_PER_MINUTE: "100",
       }),
     ).toEqual({
       port: 8080,
@@ -30,6 +32,7 @@ describe("loadConfig", () => {
       allowedOrigins: ["https://card32.example", "https://www.card32.example"],
       logLevel: "warn",
       trustProxy: true,
+      sessionsPerMinute: 100,
     });
   });
 
@@ -46,6 +49,7 @@ describe("loadConfig", () => {
     [{ NODE_ENV: "staging" }, /NODE_ENV/],
     [{ LOG_LEVEL: "verbose" }, /LOG_LEVEL/],
     [{ TRUST_PROXY: "maybe" }, /TRUST_PROXY/],
+    [{ SESSIONS_PER_MINUTE: "0" }, /SESSIONS_PER_MINUTE/],
   ])("rejects %j with a readable message", (env, message) => {
     expect(() => loadConfig(env)).toThrow(message);
   });

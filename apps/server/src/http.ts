@@ -4,7 +4,6 @@ import {
   ERROR_MESSAGES,
   HTTP_ROUTES,
   type HttpErrorBody,
-  SESSION_CREATE_PER_MINUTE,
 } from "@card-32/protocol";
 import rateLimit from "@fastify/rate-limit";
 import type { FastifyInstance } from "fastify";
@@ -12,7 +11,7 @@ import type { SessionStore } from "./sessions";
 
 export async function registerHttpRoutes(
   app: FastifyInstance,
-  { sessions }: { sessions: SessionStore },
+  { sessions, sessionsPerMinute }: { sessions: SessionStore; sessionsPerMinute: number },
 ): Promise<void> {
   await app.register(rateLimit, {
     global: false,
@@ -26,7 +25,7 @@ export async function registerHttpRoutes(
 
   app.post(
     HTTP_ROUTES.createSession,
-    { config: { rateLimit: { max: SESSION_CREATE_PER_MINUTE, timeWindow: 60_000 } } },
+    { config: { rateLimit: { max: sessionsPerMinute, timeWindow: 60_000 } } },
     async (request, reply) => {
       const parsed = CreateSessionRequestSchema.safeParse(request.body);
       if (!parsed.success) {

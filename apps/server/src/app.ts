@@ -74,7 +74,7 @@ export async function createApp({
   lobby = new LobbyFeed(clock, notifier, () => rooms.summaries());
   const globalChat = new ChatLog();
 
-  await registerHttpRoutes(fastify, { sessions });
+  await registerHttpRoutes(fastify, { sessions, sessionsPerMinute: config.sessionsPerMinute });
   attachSocketHandlers(io, {
     sessions,
     rooms,

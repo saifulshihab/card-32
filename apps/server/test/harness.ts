@@ -10,6 +10,7 @@ import type {
   RoomView,
   ServerToClientEvents,
 } from "@card-32/protocol";
+import { SESSION_CREATE_PER_MINUTE } from "@card-32/protocol";
 import { io, type Socket } from "socket.io-client";
 import { type App, createApp } from "../src/app";
 import type { Config } from "../src/config";
@@ -24,6 +25,7 @@ const testConfig: Config = {
   allowedOrigins: [TEST_ORIGIN],
   logLevel: "silent",
   trustProxy: false,
+  sessionsPerMinute: SESSION_CREATE_PER_MINUTE,
 };
 
 type ServerEvent = keyof ServerToClientEvents;
