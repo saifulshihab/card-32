@@ -25,6 +25,8 @@ pnpm install
 | `pnpm build`         | Build everything                     |
 | `pnpm check`         | Lint, then typecheck, test and build |
 
+`pnpm dev` starts the game server on http://localhost:5000 and the web app on http://localhost:5173. Open the web app in up to four tabs to play: each tab is a separate player. Optional settings are in `apps/server/.env.example` and `apps/web/.env.example`.
+
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and are checked on commit.
 
 ## Workspace
@@ -33,8 +35,8 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 | ------------------- | ------------------- | --------------------------------------------------- |
 | `packages/engine`   | `@card-32/engine`   | Game rules as a pure state machine                  |
 | `packages/protocol` | `@card-32/protocol` | Shared zod schemas, socket event types, error codes |
-| `apps/server`       | `@card-32/server`   | Socket.IO game server (coming in step 4)            |
-| `apps/web`          | `@card-32/web`      | React client (coming in step 5)                     |
+| `apps/server`       | `@card-32/server`   | Socket.IO game server                               |
+| `apps/web`          | `@card-32/web`      | React client                                        |
 
 ## Attribution
 
