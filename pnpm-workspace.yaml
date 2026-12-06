@@ -11,3 +11,9 @@ catalog:
   "@vitest/coverage-v8": ^5.1.2
   typescript: ^7.0.2
   vitest: ^5.1.2
+
+# Dependency install scripts are denied unless listed here as true.
+# esbuild's script only verifies its binary, which pnpm already installs as an
+# optional platform package, so it is not needed.
+allowBuilds:
+  esbuild: false
