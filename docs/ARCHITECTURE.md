@@ -465,7 +465,7 @@ In development, env files are loaded by Node itself (`node --env-file-if-exists=
 
 ## 7. Protocol (`packages/protocol`)
 
-Each event has a zod schema; TypeScript types come from `z.infer`. Both apps import the typed `ClientToServerEvents` / `ServerToClientEvents` maps used as Socket.IO generics.
+The source of truth is `packages/protocol`. Client→server events are defined in one registry, `clientEvents`, which gives each event its zod schema and rate-limit class; the server registers handlers from it, so no event can skip validation. Server→client payloads are plain TypeScript types, since the server builds them. Both apps import the typed `ClientToServerEvents` / `ServerToClientEvents` maps used as Socket.IO generics.
 
 ### Acknowledgements
 
@@ -479,39 +479,39 @@ The web client wraps this in `request(event, payload)` using `emitWithAck` with 
 
 ### Client → server
 
-| Event                 | Payload                                | Who                                      | Ack data                                                   |
-| --------------------- | -------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
-| `session:rename`      | `{ nickname }`                         | not in a room                            | `{ nickname }`                                             |
-| `lobby:subscribe`     | `{}`                                   | any                                      | `RoomSummary[]`                                            |
-| `chat:global`         | `{ text }`                             | any                                      | —                                                          |
-| `room:create`         | `{ settings?: Partial<RoomSettings> }` | not in a room                            | `{ code }`                                                 |
-| `room:requestJoin`    | `{ code }`                             | not in a room                            | `{ status: "joined" } \| { status: "pending", requestId }` |
-| `room:cancelJoin`     | `{ requestId }`                        | requester                                | —                                                          |
-| `room:respondJoin`    | `{ requestId, accept }`                | host                                     | —                                                          |
-| `room:updateSettings` | `{ patch: Partial<RoomSettings> }`     | host, lobby                              | `RoomSettings`                                             |
-| `room:kick`           | `{ playerId }`                         | host, lobby                              | —                                                          |
-| `room:leave`          | `{}`                                   | member                                   | —                                                          |
-| `chat:room`           | `{ text }`                             | member                                   | —                                                          |
-| `match:start`         | `{}`                                   | host, lobby, 4 connected                 | —                                                          |
-| `game:bid`            | `{ value: 1..8 }`                      | member, bidding, your turn               | —                                                          |
-| `game:play`           | `{ card: 1..32 }`                      | member, playing, your turn, card in hand | —                                                          |
+| Event                 | Payload                                | Who                                      | Ack data                                                                    |
+| --------------------- | -------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------- |
+| `session:rename`      | `{ nickname }`                         | not in a room                            | `{ nickname }`                                                              |
+| `lobby:subscribe`     | `{}`                                   | any                                      | `RoomSummary[]`                                                             |
+| `chat:global`         | `{ text }`                             | any                                      | —                                                                           |
+| `room:create`         | `{ settings?: Partial<RoomSettings> }` | not in a room                            | `{ code }`                                                                  |
+| `room:requestJoin`    | `{ code }`                             | not in a room                            | `{ status: "joined", code } \| { status: "pending", requestId, expiresAt }` |
+| `room:cancelJoin`     | `{ requestId }`                        | requester                                | —                                                                           |
+| `room:respondJoin`    | `{ requestId, accept }`                | host                                     | —                                                                           |
+| `room:updateSettings` | `{ patch: Partial<RoomSettings> }`     | host, lobby                              | `RoomSettings`                                                              |
+| `room:kick`           | `{ playerId }`                         | host, lobby                              | —                                                                           |
+| `room:leave`          | `{}`                                   | member                                   | —                                                                           |
+| `chat:room`           | `{ text }`                             | member                                   | —                                                                           |
+| `match:start`         | `{}`                                   | host, lobby, 4 connected                 | —                                                                           |
+| `game:bid`            | `{ value: 1..8 }`                      | member, bidding, your turn               | —                                                                           |
+| `game:play`           | `{ card: 1..32 }`                      | member, playing, your turn, card in hand | —                                                                           |
 
 ### Server → client
 
-| Event                      | Payload                                             | Sent to                               |
-| -------------------------- | --------------------------------------------------- | ------------------------------------- |
-| `session:ready`            | `{ playerId, nickname, roomCode \| null }`          | the socket, after connect/reconnect   |
-| `session:replaced`         | `{}`                                                | the older socket of a session         |
-| `lobby:rooms`              | `RoomSummary[]` (listed rooms only)                 | subscribed sockets                    |
-| `chat:history`             | `{ scope, messages: ChatMessage[] }`                | the socket, on subscribe / room entry |
-| `chat:message`             | `ChatMessage`                                       | global or room                        |
-| `room:state`               | `RoomView` (includes `MatchView` for that player)   | each member, individually             |
-| `room:joinRequest`         | `{ requestId, nickname, expiresAt }`                | host                                  |
-| `room:joinRequestResolved` | `{ requestId }`                                     | host                                  |
-| `room:joinResult`          | `{ status: "accepted" \| "rejected" \| "expired" }` | requester                             |
-| `room:removed`             | `{ reason: "kicked" \| "timeout" \| "closed" }`     | removed player                        |
-| `room:notice`              | `{ kind, text }`                                    | room members (for toasts)             |
-| `server:shutdown`          | `{}`                                                | all                                   |
+| Event                      | Payload                                                   | Sent to                               |
+| -------------------------- | --------------------------------------------------------- | ------------------------------------- |
+| `session:ready`            | `{ playerId, nickname, roomCode \| null }`                | the socket, after connect/reconnect   |
+| `session:replaced`         | `{}`                                                      | the older socket of a session         |
+| `lobby:rooms`              | `RoomSummary[]` (listed rooms only)                       | subscribed sockets                    |
+| `chat:history`             | `{ scope, messages: ChatMessage[] }`                      | the socket, on subscribe / room entry |
+| `chat:message`             | `ChatMessage`                                             | global or room                        |
+| `room:state`               | `RoomView` (includes `MatchView` for that player)         | each member, individually             |
+| `room:joinRequest`         | `{ requestId, nickname, expiresAt }`                      | host                                  |
+| `room:joinRequestResolved` | `{ requestId }`                                           | host                                  |
+| `room:joinResult`          | `{ code, status: "accepted" \| "rejected" \| "expired" }` | requester                             |
+| `room:removed`             | `{ code, reason: "kicked" \| "timeout" \| "closed" }`     | removed player                        |
+| `room:notice`              | `{ kind, text }`                                          | room members (for toasts)             |
+| `server:shutdown`          | `{}`                                                      | all                                   |
 
 `room:state` is the **only** source of room and match state for the client. Notices are purely cosmetic.
 
@@ -547,7 +547,7 @@ interface ChatMessage {
 
 ### Error codes
 
-`BAD_REQUEST` · `UNAUTHENTICATED` · `RATE_LIMITED` · `NOT_FOUND` · `ALREADY_IN_ROOM` · `NOT_IN_ROOM` · `NOT_HOST` · `ROOM_FULL` · `ROOM_IN_MATCH` · `NAME_TAKEN` · `REQUEST_PENDING` · `PLAYERS_NOT_READY` · `WRONG_PHASE` · `NOT_YOUR_TURN` · `INVALID_BID` · `CARD_NOT_IN_HAND` · `INTERNAL`
+`BAD_REQUEST` · `UNAUTHENTICATED` · `RATE_LIMITED` · `NOT_FOUND` · `ALREADY_IN_ROOM` · `NOT_IN_ROOM` · `NOT_HOST` · `ROOM_FULL` · `ROOM_IN_MATCH` · `NAME_TAKEN` · `REQUEST_PENDING` · `PLAYERS_NOT_READY` · `NOT_IN_MATCH` · `WRONG_PHASE` · `NOT_YOUR_TURN` · `INVALID_BID` · `CARD_NOT_IN_HAND` · `INTERNAL`
 
 ---
 

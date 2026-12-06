@@ -16,5 +16,9 @@
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@card-32/engine": "workspace:*",
+    "zod": "^4.6.7"
   }
 }
