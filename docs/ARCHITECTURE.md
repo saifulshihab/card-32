@@ -172,13 +172,16 @@ Use the latest stable release of each at scaffold time; the majors below are min
 
 A pure library. Every function returns new state; nothing is mutated in place.
 
-### Types (sketch)
+### Types (summary; the source of truth is `packages/engine/src/types.ts`)
+
+Per-seat data is stored in 4-element tuples indexed by `Seat` (`Quad<T>`), not maps keyed by player ID.
 
 ```ts
 type Card = number; // 1..32
 type Seat = 0 | 1 | 2 | 3;
 type PlayerId = string;
-type Rng = (maxExclusive: number) => number; // server: crypto.randomInt; tests: seeded
+type Quad<T> = readonly [T, T, T, T];
+type Rng = (maxExclusive: number) => number; // server: crypto.randomInt; tests: seededRng(seed)
 
 type Phase =
   | "bidding"
@@ -189,24 +192,32 @@ type Phase =
 
 interface MatchState {
   config: { handsPerMatch: number };
-  seats: readonly [PlayerId, PlayerId, PlayerId, PlayerId];
+  seats: Quad<PlayerId>;
   handNumber: number; // 1-based
   dealer: Seat;
   phase: Phase;
-  turn: Seat; // whose bid or play is expected
-  hands: Record<PlayerId, Card[]>;
-  bids: Partial<Record<PlayerId, number>>;
-  trick: { leader: Seat; plays: { seat: Seat; card: Card }[] };
-  tricksWon: Record<PlayerId, number>;
-  playedThisHand: Card[];
-  scores: Record<PlayerId, number>; // cumulative over the match
-  history: HandResult[];
+  turn: Seat; // whose bid or play is expected; in trickComplete/handComplete, who leads next
+  hands: Quad<readonly Card[]>; // each sorted ascending
+  bids: Quad<number | null>;
+  trick: { leader: Seat; plays: readonly { seat: Seat; card: Card }[] };
+  lastTrickWinner: Seat | null;
+  tricksWon: Quad<number>;
+  playedThisHand: readonly Card[];
+  scores: Quad<number>; // cumulative over the match
+  history: readonly HandResult[];
 }
 
 type Action = { type: "bid"; value: number } | { type: "play"; card: Card };
 
-type EngineError = "WRONG_PHASE" | "NOT_YOUR_TURN" | "INVALID_BID" | "CARD_NOT_IN_HAND";
+type EngineError =
+  | "NOT_IN_MATCH"
+  | "WRONG_PHASE"
+  | "NOT_YOUR_TURN"
+  | "INVALID_BID"
+  | "CARD_NOT_IN_HAND";
 ```
+
+`apply` checks in this order: player is in the match, phase, turn, then the bid or card itself. Invalid input that only a buggy caller could produce (wrong player count, `advance` in the wrong phase) throws instead of returning an error.
 
 ### API
 
