@@ -9,7 +9,6 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "prepare": "husky",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
@@ -25,9 +24,6 @@
   "license": "ISC",
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
-    "@commitlint/cli": "^21.3.0",
-    "@commitlint/config-conventional": "^21.3.0",
-    "husky": "^9.1.7",
     "turbo": "^2.11.13"
   }
 }

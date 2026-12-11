@@ -164,7 +164,6 @@ Use the latest stable release of each at scaffold time; the majors below are min
 | Removed                    | moment, axios, formik, yup, react-dnd, lerna, winston, jest                           |                                                                                                                                                                      |
 | Lint + format              | **Biome**                                                                             | One fast tool for both; replaces ESLint 8 + Prettier.                                                                                                                |
 | Tests                      | **Vitest** (all packages) · **fast-check** (engine properties) · **Playwright** (e2e) | Replaces Jest.                                                                                                                                                       |
-| Commits                    | commitlint + husky (kept)                                                             | Conventional commits.                                                                                                                                                |
 
 ---
 

@@ -26,8 +26,6 @@ pnpm install
 
 `pnpm dev` starts the game server on http://localhost:5000 and the web app on http://localhost:5173. Open the web app in up to four tabs to play: each tab is a separate player. Optional settings are in `apps/server/.env.example` and `apps/web/.env.example`.
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and are checked on commit.
-
 ## Workspace
 
 | Path                | Package             | Purpose                                             |
