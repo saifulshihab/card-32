@@ -97,12 +97,6 @@ export function connect(token: string): void {
   });
 }
 
-export function disconnect(): void {
-  socket?.disconnect();
-  socket = null;
-  set({ connection: "idle" });
-}
-
 /** Sends a client event. Resolves with the result, or throws a RequestError. */
 export async function request<E extends ClientEventName>(
   event: E,

@@ -17,5 +17,4 @@ export interface Notifier {
 /** Minimal logger interface; satisfied by Fastify's pino logger. */
 export interface Logger {
   error(details: object, message: string): void;
-  info(details: object, message: string): void;
 }

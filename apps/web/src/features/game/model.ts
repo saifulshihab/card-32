@@ -21,8 +21,7 @@ export interface SeatInfo {
 }
 
 /** Whether the game is waiting on a player's action (as opposed to a server pause). */
-export const awaitingPlayer = (match: MatchView) =>
-  match.phase === "bidding" || match.phase === "playing";
+const awaitingPlayer = (match: MatchView) => match.phase === "bidding" || match.phase === "playing";
 
 export function seatInfos(room: RoomView, match: MatchView): SeatInfo[] {
   return match.seats.map((s) => {

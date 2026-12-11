@@ -6,7 +6,6 @@ import { NicknameSchema } from "./schemas";
 export { HTTP_ROUTES } from "./routes";
 
 export const CreateSessionRequestSchema = z.object({ nickname: NicknameSchema });
-export type CreateSessionRequest = z.input<typeof CreateSessionRequestSchema>;
 
 export interface CreateSessionResponse {
   /** Secret. Sent as `auth.token` when connecting the socket; never logged. */

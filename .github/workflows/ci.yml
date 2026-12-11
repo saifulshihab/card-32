@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master, dev, v2]
+    branches: [master, dev]
   pull_request:
-    branches: [master, dev, v2]
+    branches: [master, dev]
 
 concurrency:
   group: ci-${{ github.ref }}
