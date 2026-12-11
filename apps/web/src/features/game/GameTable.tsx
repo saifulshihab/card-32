@@ -3,8 +3,9 @@ import type { RoomView } from "@card-32/protocol";
 import {
   DndContext,
   type DragEndEvent,
+  DragOverlay,
+  type DragStartEvent,
   PointerSensor,
-  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -12,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { TablePosition } from "../../lib/seats";
 import { play } from "../../net/actions";
 import { showError } from "../../net/client";
+import { CardFace } from "../../ui/PlayingCard";
 import { BidDialog } from "./BidDialog";
 import { Hand } from "./Hand";
 import { currentTrickNumber, isMyTurn, type SeatInfo, seatInfos, statusLine } from "./model";
@@ -45,8 +47,9 @@ export function GameTable({
   const opponents = rowOrder.flatMap((position) => seats.filter((s) => s.position === position));
   const myTurnToPlay = isMyTurn(match, "playing");
   const [selected, setSelected] = useState<number | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const canPlay = myTurnToPlay && !playing;
+  const [playing, setPlaying] = useState<number | null>(null);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const canPlay = myTurnToPlay && playing === null;
 
   // A selection only makes sense while it's your turn and the card is still yours.
   useEffect(() => {
@@ -54,31 +57,41 @@ export function GameTable({
       setSelected(null);
   }, [myTurnToPlay, selected, match.you.hand]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
-  );
+  // Pointer events cover mouse, pen and touch. A small distance tells a drag from a tap,
+  // without the hold delay a touch sensor would add.
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const playCard = async (card: number) => {
     if (!canPlay) return;
-    setPlaying(true);
+    setPlaying(card);
     try {
       await play(card);
       setSelected(null);
     } catch (error) {
       showError(error);
     } finally {
-      setPlaying(false);
+      setPlaying(null);
     }
   };
 
+  const cardOf = (data: Record<string, unknown> | undefined) =>
+    typeof data?.["card"] === "number" ? data["card"] : null;
+
+  const onDragStart = ({ active }: DragStartEvent) => setDragging(cardOf(active.data.current));
+
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    const card = active.data.current?.["card"];
-    if (over?.id === TABLE_DROP_ID && typeof card === "number") void playCard(card);
+    setDragging(null);
+    const card = cardOf(active.data.current);
+    if (over?.id === TABLE_DROP_ID && card !== null) void playCard(card);
   };
 
   return (
-    <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+    <DndContext
+      sensors={sensors}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setDragging(null)}
+    >
       <div className="flex h-full min-h-0 flex-col">
         {/*
           Phones: one column (opponents in a row, then the trick, then you).
@@ -131,6 +144,7 @@ export function GameTable({
             cards={match.you.hand}
             playable={canPlay}
             selected={selected}
+            pending={playing}
             onSelect={setSelected}
             onPlay={(card) => void playCard(card)}
           />
@@ -138,6 +152,13 @@ export function GameTable({
       </div>
 
       <BidDialog open={isMyTurn(match, "bidding")} match={match} seats={seats} />
+
+      {/* The card under the pointer while dragging. No drop animation: a dropped card is played. */}
+      <DragOverlay dropAnimation={null}>
+        {dragging === null ? null : (
+          <CardFace value={dragging} size="lg" className="cursor-grabbing shadow-2xl" />
+        )}
+      </DragOverlay>
     </DndContext>
   );
 }

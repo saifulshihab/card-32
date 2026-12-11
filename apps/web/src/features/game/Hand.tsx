@@ -5,6 +5,8 @@ interface HandProps {
   cards: readonly number[];
   playable: boolean;
   selected: number | null;
+  /** A card whose play is on its way to the server; hidden so it doesn't flash back. */
+  pending: number | null;
   onSelect: (card: number | null) => void;
   onPlay: (card: number) => void;
 }
@@ -13,40 +15,37 @@ function HandCard({
   card,
   playable,
   selected,
+  pending,
   onClick,
 }: {
   card: number;
   playable: boolean;
   selected: boolean;
+  pending: boolean;
   onClick: () => void;
 }) {
-  const { setNodeRef, attributes, listeners, transform, isDragging } = useDraggable({
+  // The card itself never moves: while dragging, a copy in the DragOverlay follows the pointer
+  // and this one stays behind as a faint placeholder.
+  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: `card-${card}`,
     data: { card },
     disabled: !playable,
   });
-  const style = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
-    : undefined;
 
   return (
     <button
       ref={setNodeRef}
       type="button"
-      style={style}
       {...attributes}
       {...listeners}
       onClick={onClick}
       disabled={!playable}
       aria-pressed={selected}
       aria-label={selected ? `Play ${card}` : `Card ${card}`}
-      className={`touch-none rounded-md transition-transform disabled:cursor-default ${
-        isDragging
-          ? "z-10 scale-105 cursor-grabbing"
-          : playable
-            ? "cursor-grab hover:-translate-y-2"
-            : ""
-      } ${selected ? "-translate-y-4" : ""}`}
+      className={`rounded-md transition-transform disabled:cursor-default ${
+        // Only block touch scrolling over the hand while a card can actually be dragged.
+        playable ? "touch-none cursor-grab hover:-translate-y-2" : ""
+      } ${selected ? "-translate-y-4" : ""} ${isDragging ? "opacity-30" : ""} ${pending ? "invisible" : ""}`}
     >
       <CardFace
         value={card}
@@ -61,7 +60,7 @@ function HandCard({
  * Your cards. When it's your turn, drag one onto the table, or tap it to pick it and tap it
  * again (or press Play) to play it. Works with keyboard: Tab to a card, Enter twice.
  */
-export function Hand({ cards, playable, selected, onSelect, onPlay }: HandProps) {
+export function Hand({ cards, playable, selected, pending, onSelect, onPlay }: HandProps) {
   return (
     <div className="flex flex-col items-center gap-3">
       <ul className="flex flex-wrap justify-center gap-1.5 sm:gap-2" aria-label="Your cards">
@@ -71,6 +70,7 @@ export function Hand({ cards, playable, selected, onSelect, onPlay }: HandProps)
               card={card}
               playable={playable}
               selected={selected === card}
+              pending={pending === card}
               onClick={() => (selected === card ? onPlay(card) : onSelect(card))}
             />
           </li>

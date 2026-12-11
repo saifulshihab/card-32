@@ -5,12 +5,14 @@ import {
   actIfMyTurn,
   askToJoin,
   createRoom,
+  dragLowestCardToTable,
   hand,
   handValues,
   letIn,
   newPlayer,
   type Player,
   standings,
+  table,
 } from "./players";
 
 const sidewaysOverflow = (page: Page) =>
@@ -86,6 +88,7 @@ test("four players join, play a full hand, and see the same final standings", as
 
   // ── Play the hand out, reloading one player's page after the second trick ───────────
   let reloaded = false;
+  let dragged = false;
   const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
     if ((await standings(host.page).count()) > 0) break;
@@ -98,12 +101,36 @@ test("four players join, play a full hand, and see the same final standings", as
       reloaded = true;
     }
 
+    // Once, a player leading a trick drags their card instead of tapping it. It must land
+    // face down for everyone: nobody's table shows its number until the trick is complete.
+    if (!dragged) {
+      for (const player of [host, bob, carol]) {
+        const leading =
+          (await player.page.getByText("Your turn.").isVisible()) &&
+          (await table(player.page).getByText("Face-down card").count()) === 0 &&
+          (await table(player.page)
+            .getByText(/^Card \d+$/)
+            .count()) === 0;
+        if (!leading) continue;
+        const card = await dragLowestCardToTable(player.page);
+        for (const viewer of everyone) {
+          await expect(table(viewer.page).getByText("Face-down card")).toHaveCount(1);
+          await expect(table(viewer.page).getByText(`Card ${card}`, { exact: true })).toHaveCount(
+            0,
+          );
+        }
+        dragged = true;
+        break;
+      }
+    }
+
     let acted = false;
     for (const player of everyone) acted = (await actIfMyTurn(player.page)) || acted;
     expect(await sidewaysOverflow(dave.page)).toBeLessThanOrEqual(0);
     if (!acted) await host.page.waitForTimeout(150);
   }
   expect(reloaded).toBe(true);
+  expect(dragged).toBe(true);
 
   // ── Everyone sees the same final standings ───────────────────────────────────────────
   const tables: string[][] = [];

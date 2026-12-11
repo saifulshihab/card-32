@@ -77,10 +77,33 @@ export async function actIfMyTurn(page: Page): Promise<boolean> {
     const label = await card.getAttribute("aria-label");
     const value = label?.replace(/\D/g, "");
     await card.click();
-    await page.getByRole("button", { name: `Play ${value}`, pressed: true }).click();
+    await page.getByRole("button", { name: `Play ${value}`, exact: true, pressed: true }).click();
     return true;
   }
   return false;
 }
 
 export const standings = (page: Page) => page.getByRole("region", { name: "Final standings" });
+
+export const table = (page: Page) => page.getByRole("region", { name: "Cards on the table" });
+
+/**
+ * Plays the lowest card by dragging it onto the table, moving the mouse in small steps the
+ * way a person does. Returns the card played.
+ */
+export async function dragLowestCardToTable(page: Page): Promise<number> {
+  const card = hand(page).locator("button:not([disabled])").first();
+  const value = Number((await card.getAttribute("aria-label"))?.replace(/\D/g, ""));
+  const from = await card.boundingBox();
+  const to = await table(page).boundingBox();
+  if (!from || !to) throw new Error("card or table not visible");
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 15 });
+  await page.mouse.up();
+  // exact: "Card 2" must not also match cards 20–29 still in the hand.
+  await expect(hand(page).getByRole("button", { name: `Card ${value}`, exact: true })).toHaveCount(
+    0,
+  );
+  return value;
+}
