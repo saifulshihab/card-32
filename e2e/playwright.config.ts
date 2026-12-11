@@ -41,7 +41,10 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: `pnpm exec vite --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
+      // Test the production build, served by `vite preview`. This also avoids Vite refusing to
+      // start a second dev server while `pnpm dev` is running. It builds into its own folder so
+      // it never overwrites a normal build.
+      command: `pnpm exec vite build --outDir dist-e2e && pnpm exec vite preview --outDir dist-e2e --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
       cwd: "../apps/web",
       url: WEB_URL,
       env: { VITE_SERVER_URL: SERVER_URL },

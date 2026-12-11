@@ -7,6 +7,7 @@ yarn.lock
 
 # build and tool output
 dist/
+dist-e2e/
 coverage/
 .turbo/
 *.tsbuildinfo

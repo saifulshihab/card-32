@@ -664,7 +664,7 @@ The Socket.IO client reconnects automatically with the same `auth.token`. On `se
 
 1. `pnpm install --frozen-lockfile`
 2. `turbo run lint typecheck test build` (Turbo cache keyed on inputs)
-3. Separate `e2e` job: installs Playwright's Chromium, starts the server and web app on test ports (5100, 5174), runs `e2e/`, and uploads the report and traces on failure. Locally, `pnpm e2e` drives the installed Chrome instead, so no browser download is needed.
+3. Separate `e2e` job: installs Playwright's Chromium, starts the server and a production build of the web app (`vite preview`) on test ports (5100, 5174), runs `e2e/`, and uploads the report and traces on failure. Locally, `pnpm e2e` drives the installed Chrome instead, so no browser download is needed.
 
 **Deployment**
 
