@@ -6,12 +6,14 @@ The design, rules and protocol are described in [docs/ARCHITECTURE.md](docs/ARCH
 
 ## Development
 
-Requirements: Node 24 (see `.nvmrc`; Node 22.12+ works) and pnpm, via Corepack:
+Requirements: Node 24 (see `.nvmrc`; Node 22.12+ works) and pnpm. This repo uses pnpm, not npm or Yarn. Corepack, which ships with Node, provides the pinned pnpm version:
 
 ```sh
-corepack enable        # once; puts pnpm on your PATH
+corepack enable pnpm   # once per machine; puts pnpm on your PATH
 pnpm install
 ```
+
+If `pnpm dev` (or `npm run dev`) stops with `Unable to find package manager binary`, pnpm isn't on your PATH yet: run `corepack enable pnpm`. If that fails for lack of permissions, run it in an administrator terminal, or install pnpm with `npm install -g pnpm`.
 
 | Command              | What it does                         |
 | -------------------- | ------------------------------------ |
