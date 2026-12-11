@@ -44,7 +44,7 @@ function expectNoLeaks(all: TestClient[]): void {
     const visible = new Set<Card>([
       ...view.you.hand,
       ...view.playedThisHand,
-      ...view.trick.plays.map((p) => p.card),
+      ...view.trick.plays.flatMap((p) => (p.card === null ? [] : [p.card])),
     ]);
     for (const other of all) {
       if (other === viewer) continue;

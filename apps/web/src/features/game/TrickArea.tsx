@@ -1,7 +1,7 @@
 import type { MatchView } from "@card-32/engine";
 import { useDroppable } from "@dnd-kit/core";
 import { type TablePosition, tablePosition } from "../../lib/seats";
-import { FlippingCard } from "../../ui/PlayingCard";
+import { TableCard } from "../../ui/PlayingCard";
 
 export const TABLE_DROP_ID = "table";
 
@@ -28,13 +28,15 @@ export function TrickArea({ match, canDrop }: { match: MatchView; canDrop: boole
       {match.trick.plays.map((p) => {
         const won = resolved && p.seat === match.lastTrickWinner;
         return (
+          // Keyed by seat: the same element turns over when the trick is revealed.
+          // Each new trick starts from an empty table, so keys never carry over.
           <div
-            key={`${match.handNumber}:${p.card}`}
+            key={p.seat}
             className={`${slot[tablePosition(p.seat, match.you.seat)]} animate-card-arrive rounded-md transition-opacity duration-300 ${
               won ? "animate-winner" : resolved ? "opacity-50 delay-500" : ""
             }`}
           >
-            <FlippingCard value={p.card} />
+            <TableCard value={p.card} />
           </div>
         );
       })}

@@ -27,7 +27,9 @@ function checkInvariants(state: MatchState): void {
   });
   expect(state.hands.map((hand) => hand.length)).toEqual(expectedSizes);
 
-  // 3. No player's view reveals a card still in someone else's hand.
+  // 3. No player's view reveals a card still in someone else's hand, or a card played
+  //    face down into the trick in progress (not even the viewer's own).
+  const faceDown = state.phase === "playing" ? state.trick.plays.map((p) => p.card) : [];
   const leaks: string[] = [];
   for (const seat of SEATS) {
     const view = viewFor(state, state.seats[seat]);
@@ -35,13 +37,19 @@ function checkInvariants(state: MatchState): void {
     const visible = new Set<Card>([
       ...view.you.hand,
       ...view.playedThisHand,
-      ...view.trick.plays.map((p) => p.card),
+      ...view.trick.plays.flatMap((p) => (p.card === null ? [] : [p.card])),
     ]);
     for (const other of SEATS) {
       if (other === seat) continue;
       for (const card of state.hands[other]) {
         if (visible.has(card)) leaks.push(`seat ${seat} sees seat ${other}'s card ${card}`);
       }
+    }
+    for (const card of faceDown) {
+      if (visible.has(card)) leaks.push(`seat ${seat} sees face-down card ${card}`);
+    }
+    if (view.trick.plays.length !== state.trick.plays.length) {
+      leaks.push(`seat ${seat}: wrong number of plays on the table`);
     }
   }
   expect(leaks).toEqual([]);

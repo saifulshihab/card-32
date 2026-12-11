@@ -182,6 +182,10 @@ describe("v1 finding: every player received every hand", () => {
         for (const seat of view.seats) expect(Object.keys(seat).sort()).toEqual(SEAT_VIEW_KEYS);
         // …and the one hand it does carry is always this player's own.
         for (const card of view.you.hand) expect(dealt.has(card)).toBe(true);
+        // Cards on the table stay face down until the trick is complete.
+        if (view.phase === "playing") {
+          expect(view.trick.plays.every((p) => p.card === null)).toBe(true);
+        }
       }
     }
   });

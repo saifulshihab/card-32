@@ -76,6 +76,21 @@ describe("GameTable", () => {
     expect(actions.bid).toHaveBeenCalledWith(3);
   });
 
+  it("keeps played cards face down until the fourth card is played", () => {
+    let state = bidAll(newMatch());
+    const played: number[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      const card = state.hands[state.turn][0] as number;
+      played.push(card);
+      state = act(state, { type: "play", card });
+    }
+    renderTable(state.seats[0], state);
+
+    const table = screen.getByLabelText("Cards on the table");
+    expect(within(table).getAllByText("Face-down card")).toHaveLength(3);
+    for (const card of played) expect(within(table).queryByText(String(card))).toBeNull();
+  });
+
   it("shows the cards on the table and the trick winner", () => {
     let state = bidAll(newMatch());
     for (let i = 0; i < 4; i += 1)

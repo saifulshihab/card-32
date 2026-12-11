@@ -35,7 +35,31 @@ describe("viewFor", () => {
     expect(viewFor(state, PLAYERS[1]).lastTrickWinner).toBe(winner);
   });
 
-  it("includes the cards on the table and played this hand", () => {
+  it("keeps cards face down while the trick is in progress, for everyone", () => {
+    let state = bidAll(newMatch());
+    const firstTrick = playTrick(state);
+    state = advance(firstTrick, seededRng(1));
+    // Two cards into the second trick.
+    state = act(state, { type: "play", card: state.hands[state.turn][0] as number });
+    const player = playerAt(state, state.turn);
+    state = act(state, { type: "play", card: state.hands[state.turn][0] as number });
+
+    for (const viewer of [player, ...PLAYERS]) {
+      const view = viewFor(state, viewer);
+      expect(view.trick.plays).toEqual(
+        state.trick.plays.map((p) => ({ seat: p.seat, card: null })),
+      );
+      // Only the completed first trick counts as played.
+      expect(view.playedThisHand).toEqual(firstTrick.playedThisHand);
+      for (const play of state.trick.plays) {
+        expect(JSON.stringify(view)).not.toMatch(
+          new RegExp(`"playedThisHand":\\[[^\\]]*\\b${play.card}\\b`),
+        );
+      }
+    }
+  });
+
+  it("reveals all four cards once the trick is complete", () => {
     const state = playTrick(bidAll(newMatch()));
     const view = viewFor(state, PLAYERS[2]);
     expect(view.trick).toEqual(state.trick);

@@ -51,18 +51,29 @@ export function CardBack({ size = "md", className = "" }: { size?: CardSize; cla
   );
 }
 
-/** A card that lands face down and turns over, as in the v1 reveal. */
-export function FlippingCard({ value, size = "md" }: { value: number; size?: CardSize }) {
+/**
+ * A card on the table. It lies face down while `value` is null, and turns over once the value
+ * is known (the v1 reveal). It always starts face down and flips on the next frame, so a card
+ * that arrives already revealed (the fourth card of a trick) still turns over with the others.
+ */
+export function TableCard({ value, size = "md" }: { value: number | null; size?: CardSize }) {
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
+    if (value === null) {
+      setRevealed(false);
+      return;
+    }
     const frame = requestAnimationFrame(() => setRevealed(true));
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [value]);
   return (
     <div className={`flip ${sizes[size].box}`} data-revealed={revealed}>
-      <div className="flip-inner">
+      <span className="sr-only">{value === null ? "Face-down card" : `Card ${value}`}</span>
+      <div className="flip-inner" aria-hidden>
         <CardBack size={size} className="flip-face" />
-        <CardFace value={value} size={size} className="flip-face flip-face-front" />
+        {value === null ? null : (
+          <CardFace value={value} size={size} className="flip-face flip-face-front" />
+        )}
       </div>
     </div>
   );

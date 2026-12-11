@@ -45,7 +45,7 @@ Accounts and passwords · persistent storage · bots · spectators · turn timer
 3. **Play 8 tricks.**
    - The seat after the dealer leads the first trick. The winner of each trick leads the next.
    - Players play in clockwise order. Any card in your hand may be played (no follow-suit rule, as there are no suits).
-   - When the 4th card is played, the trick is resolved and shown to everyone for `revealDelayMs` before the next trick starts.
+   - Cards are played **face down**: nobody, including the player, sees the trick's cards while it is in progress (as in v1). When the 4th card is played, all four turn over together, the trick is resolved, and it stays on the table for `revealDelayMs` before the next trick starts.
 4. **Score the hand.** For each player with bid `b` and tricks won `t`:
    - `t ≥ b` → **+10·b + (t − b)** (each extra trick is worth 1)
    - `t < b` → **−10·b**
@@ -265,9 +265,9 @@ interface MatchView {
     tricksWon: number;
     score: number;
   }[];
-  trick: { leader: Seat; plays: { seat: Seat; card: Card }[] };
+  trick: { leader: Seat; plays: { seat: Seat; card: Card | null }[] }; // null = face down, until the trick is complete
   lastTrickWinner: Seat | null;
-  playedThisHand: Card[]; // public information
+  playedThisHand: Card[]; // completed tricks only; the trick in progress is face down
   lastHand: HandResult | null; // for the summary screen
   standings: Standing[] | null; // set when matchComplete
 }

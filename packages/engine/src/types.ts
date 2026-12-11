@@ -107,6 +107,17 @@ export interface SeatView {
   readonly score: number;
 }
 
+/** A play as a player sees it. `card` is null while the trick is in progress (face down). */
+export interface TrickPlayView {
+  readonly seat: Seat;
+  readonly card: Card | null;
+}
+
+export interface TrickView {
+  readonly leader: Seat;
+  readonly plays: readonly TrickPlayView[];
+}
+
 /** What one player is allowed to see. Contains only that player's own hand. */
 export interface MatchView {
   readonly phase: Phase;
@@ -116,8 +127,10 @@ export interface MatchView {
   readonly turn: Seat;
   readonly you: { readonly seat: Seat; readonly hand: readonly Card[] };
   readonly seats: readonly SeatView[];
-  readonly trick: Trick;
+  /** Played cards stay face down (null) until the fourth card completes the trick. */
+  readonly trick: TrickView;
   readonly lastTrickWinner: Seat | null;
+  /** Cards from completed tricks this hand; the trick in progress is not included. */
   readonly playedThisHand: readonly Card[];
   readonly lastHand: HandResult | null;
   /** Set only when the match is complete. */
