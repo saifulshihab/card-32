@@ -5,8 +5,9 @@
 
 FROM node:24-alpine AS build
 WORKDIR /repo
-RUN corepack enable
 COPY . .
+# Install the pnpm version pinned in package.json's "packageManager" field (e.g. pnpm@12.26.0).
+RUN npm install -g "$(node -p "require('./package.json').packageManager")"
 RUN pnpm install --frozen-lockfile
 RUN pnpm exec turbo run build --filter=@card-32/server
 # The bundle already contains the workspace packages; this keeps only dist/ and npm runtime deps.
