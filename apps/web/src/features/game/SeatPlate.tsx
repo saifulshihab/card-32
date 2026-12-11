@@ -24,6 +24,8 @@ export function SeatPlate({ info }: { info: SeatInfo }) {
         </div>
       ) : null}
       <div
+        // The finished trick's cards fly here when this player wins it.
+        data-seat-plate={info.seat}
         className={`w-full rounded-xl border-2 bg-zinc-900/90 px-1.5 py-1.5 text-center shadow-lg transition sm:w-auto sm:min-w-36 sm:px-3 sm:py-2 ${
           info.isTurn ? "border-primary-strong shadow-primary/30" : "border-transparent"
         } ${info.connected ? "" : "opacity-60"}`}

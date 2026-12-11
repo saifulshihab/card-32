@@ -124,7 +124,11 @@ export function GameTable({
             ) : match.phase === "matchComplete" ? (
               <Standings match={match} room={room} seats={seats} onClose={onDismissResults} />
             ) : (
-              <TrickArea match={match} canDrop={canPlay} />
+              <TrickArea
+                match={match}
+                canDrop={canPlay}
+                revealDelayMs={room.settings.revealDelayMs}
+              />
             )}
           </div>
 
