@@ -77,6 +77,7 @@ describe("viewFor", () => {
     const view = viewFor(state, PLAYERS[0]);
     expect(view.standings).toHaveLength(4);
     expect(view.lastHand).toEqual(state.history[0]);
+    expect(view.history).toEqual(state.history);
   });
 
   it("returns copies, so changing a view cannot change the state", () => {

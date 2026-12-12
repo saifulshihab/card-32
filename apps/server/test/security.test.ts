@@ -39,6 +39,7 @@ const MATCH_VIEW_KEYS = [
   "dealer",
   "handNumber",
   "handsPerMatch",
+  "history",
   "lastHand",
   "lastTrickWinner",
   "phase",
@@ -50,6 +51,8 @@ const MATCH_VIEW_KEYS = [
   "you",
 ];
 const SEAT_VIEW_KEYS = ["bid", "cardCount", "playerId", "score", "seat", "tricksWon"];
+/** A finished hand's public record: bids, tricks won and points. No cards. */
+const HAND_RESULT_KEYS = ["bids", "dealer", "handNumber", "points", "tricksWon"];
 
 describe("v1 finding: anyone could enter a room without approval", () => {
   it("offers no way into an existing room except an approved request", async () => {
@@ -180,6 +183,9 @@ describe("v1 finding: every player received every hand", () => {
         // Structurally, a view has no field that could carry other hands…
         expect(Object.keys(view).sort()).toEqual(MATCH_VIEW_KEYS);
         for (const seat of view.seats) expect(Object.keys(seat).sort()).toEqual(SEAT_VIEW_KEYS);
+        for (const hand of [...view.history, ...(view.lastHand ? [view.lastHand] : [])]) {
+          expect(Object.keys(hand).sort()).toEqual(HAND_RESULT_KEYS);
+        }
         // …and the one hand it does carry is always this player's own.
         for (const card of view.you.hand) expect(dealt.has(card)).toBe(true);
         // Cards on the table stay face down until the trick is complete.

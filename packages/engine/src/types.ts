@@ -133,6 +133,8 @@ export interface MatchView {
   /** Cards from completed tricks this hand; the trick in progress is not included. */
   readonly playedThisHand: readonly Card[];
   readonly lastHand: HandResult | null;
+  /** Every finished hand of the match, oldest first. Bids and points are public. */
+  readonly history: readonly HandResult[];
   /** Set only when the match is complete. */
   readonly standings: readonly Standing[] | null;
 }

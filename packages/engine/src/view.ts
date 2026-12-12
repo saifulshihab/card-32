@@ -37,6 +37,7 @@ export function viewFor(state: MatchState, playerId: PlayerId): MatchView {
     lastTrickWinner: state.lastTrickWinner,
     playedThisHand: state.playedThisHand.slice(0, state.playedThisHand.length - inProgress),
     lastHand: state.history.at(-1) ?? null,
+    history: [...state.history],
     standings: state.phase === "matchComplete" ? standings(state) : null,
   };
 }
