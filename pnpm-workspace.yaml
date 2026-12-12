@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/engine
+  - packages/protocol
+  - e2e
+
+# Shared tool versions; packages reference these as "catalog:".
+catalog:
+  "@types/node": ^24.0.0
+  "@vitest/coverage-v8": ^5.1.2
+  typescript: ^7.0.2
+  vitest: ^5.1.2
+
+# Dependency install scripts are denied unless listed here as true.
+# esbuild's script only verifies its binary, which pnpm already installs as an
+# optional platform package, so it is not needed.
+allowBuilds:
+  esbuild: false
+
+permissions:
+  tsdown:
+    skills: false

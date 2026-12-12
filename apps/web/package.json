@@ -1,0 +1,47 @@
+{
+  "name": "@card-32/web",
+  "version": "0.0.0",
+  "description": "Card-32 web client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@card-32/engine": "workspace:*",
+    "@card-32/protocol": "workspace:*",
+    "@dnd-kit/core": "^6.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@hookform/resolvers": "^7.0.12",
+    "emoji-picker-react": "^5.1.4",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
+    "react-hot-toast": "^2.6.1",
+    "react-router": "^8.5.3",
+    "socket.io-client": "^4.8.4",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "catalog:",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "catalog:",
+    "vite": "^8.4.1",
+    "vitest": "catalog:"
+  }
+}

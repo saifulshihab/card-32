@@ -1,0 +1,27 @@
+{
+  "name": "@card-32/protocol",
+  "version": "0.0.0",
+  "description": "Card-32 wire protocol: zod schemas, typed socket events and error codes",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./errors": "./src/errors.ts",
+    "./limits": "./src/limits.ts",
+    "./routes": "./src/routes.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@card-32/engine": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

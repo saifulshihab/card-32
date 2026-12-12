@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Card 32</title>
+  <!-- The Card 32 mark: a tilted card back, green lattice inside a light border. -->
+  <defs>
+    <pattern id="lattice" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0V9M0 0H9" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" />
+    </pattern>
+  </defs>
+  <g transform="rotate(-8 32 32)">
+    <rect x="13" y="4" width="38" height="56" rx="6" fill="#12523f" />
+    <rect x="13" y="4" width="38" height="56" rx="6" fill="url(#lattice)" />
+    <rect x="14.75" y="5.75" width="34.5" height="52.5" rx="4.5" fill="none" stroke="#eaf2ee" stroke-width="3.5" />
+  </g>
+</svg>
