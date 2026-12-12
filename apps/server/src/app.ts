@@ -81,7 +81,7 @@ export async function createApp({
     limiter,
     clock,
     log,
-    handlers: createHandlers({ rooms, globalChat, notifier, clock }),
+    handlers: createHandlers({ sessions, rooms, globalChat, notifier, clock }),
   });
   sessions.startSweeping();
 

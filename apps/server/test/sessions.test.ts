@@ -116,6 +116,31 @@ describe("socket authentication", () => {
     await alice.ok("room:create", {});
     expect(await alice.error("session:rename", { nickname: "ally" })).toBe("ALREADY_IN_ROOM");
   });
+
+  it("signs out: the token stops working at once", async () => {
+    const alice = await server.connect("alice");
+    expect(await alice.ok("session:end", {})).toBeNull();
+    expect(server.app.sessions.get(alice.playerId)).toBeNull();
+    expect(await connectOutcome({ token: alice.session.token })).toBe("UNAUTHENTICATED");
+  });
+
+  it("withdraws a waiting join request when signing out", async () => {
+    const host = await server.connect("hana");
+    const guest = await server.connect("gus");
+    const { code } = await host.ok("room:create", {});
+    await guest.ok("room:requestJoin", { code });
+    await host.waitFor("room:joinRequest");
+
+    await guest.ok("session:end", {});
+    await host.waitFor("room:joinRequestResolved");
+  });
+
+  it("won't sign out a player who is in a room", async () => {
+    const alice = await server.connect("alice");
+    await alice.ok("room:create", {});
+    expect(await alice.error("session:end", {})).toBe("ALREADY_IN_ROOM");
+    expect(server.app.sessions.get(alice.playerId)).not.toBeNull();
+  });
 });
 
 describe("handler pipeline", () => {

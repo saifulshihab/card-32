@@ -9,7 +9,7 @@ import type { Clock } from "../clock";
 import { AppError } from "../errors";
 import type { Notifier } from "../notifier";
 import type { RoomService } from "../rooms/roomService";
-import type { Session } from "../sessions";
+import type { Session, SessionStore } from "../sessions";
 import { type AppSocket, LOBBY_CHANNEL } from "./types";
 
 export interface HandlerContext {
@@ -27,19 +27,36 @@ export type Handler<E extends ClientEventName> = (
 export type Handlers = { [E in ClientEventName]: Handler<E> };
 
 export interface HandlerDeps {
+  readonly sessions: SessionStore;
   readonly rooms: RoomService;
   readonly globalChat: ChatLog;
   readonly notifier: Notifier;
   readonly clock: Clock;
 }
 
-export function createHandlers({ rooms, globalChat, notifier, clock }: HandlerDeps): Handlers {
+export function createHandlers({
+  sessions,
+  rooms,
+  globalChat,
+  notifier,
+  clock,
+}: HandlerDeps): Handlers {
   return {
     "session:rename": ({ session }, { nickname }) => {
       if (session.roomCode !== null) throw new AppError("ALREADY_IN_ROOM");
       if (session.pendingJoin !== null) throw new AppError("REQUEST_PENDING");
       session.nickname = nickname;
       return { nickname };
+    },
+
+    // The client disconnects once acknowledged; the socket's later events find no session.
+    "session:end": ({ session }) => {
+      if (session.roomCode !== null) {
+        throw new AppError("ALREADY_IN_ROOM", "Leave the room before signing out.");
+      }
+      if (session.pendingJoin !== null) rooms.cancelJoin(session, session.pendingJoin.requestId);
+      sessions.delete(session.playerId);
+      return null;
     },
 
     "lobby:subscribe": ({ socket }): RoomSummary[] => {

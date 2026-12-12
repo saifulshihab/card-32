@@ -16,6 +16,7 @@ const UUID = "0b7f4c2e-6a59-4d8e-9a1c-3f2b5e6d7c8a";
 /** A valid payload for every client event. Typed so that adding an event forces adding a sample. */
 const validPayloads: { [E in ClientEventName]: ClientEventPayload<E> } = {
   "session:rename": { nickname: "alice" },
+  "session:end": {},
   "lobby:subscribe": {},
   "chat:global": { text: "hello" },
   "room:create": { settings: { handsPerMatch: 3 } },

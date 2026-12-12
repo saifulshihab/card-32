@@ -42,6 +42,8 @@ export const clientEvents = {
     input: z.object({ nickname: NicknameSchema }),
     rateLimit: "action",
   },
+  /** Signs out: the session and its token stop working. Not while in a room. */
+  "session:end": { input: EmptySchema, rateLimit: "action" },
   "lobby:subscribe": { input: EmptySchema, rateLimit: "action" },
   "chat:global": { input: z.object({ text: ChatTextSchema }), rateLimit: "chat" },
 
@@ -83,6 +85,7 @@ export type ClientEventInput<E extends ClientEventName> = z.output<
 /** The `data` of a successful acknowledgement, per event. `null` means nothing to return. */
 export interface ClientEventResults {
   "session:rename": { readonly nickname: string };
+  "session:end": null;
   "lobby:subscribe": readonly RoomSummary[];
   "chat:global": null;
   "room:create": { readonly code: string };

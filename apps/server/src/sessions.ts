@@ -58,6 +58,15 @@ export class SessionStore {
     return this.byPlayerId.get(playerId) ?? null;
   }
 
+  /** Ends a session at once (sign out): its token stops working. */
+  delete(playerId: PlayerId): void {
+    const session = this.byPlayerId.get(playerId);
+    if (!session) return;
+    this.byPlayerId.delete(playerId);
+    this.byTokenHash.delete(session.tokenHash);
+    this.onExpire(session);
+  }
+
   get size(): number {
     return this.byPlayerId.size;
   }
