@@ -1,0 +1,14 @@
+# Web app on Netlify. Set VITE_SERVER_URL in the site's environment variables to the
+# game server's public URL (for example https://card-32-server.example); it is read at build time.
+[build]
+  command = "pnpm exec turbo run build --filter=@card-32/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Client-side routes (/play, /room/:code) are served by the single-page app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

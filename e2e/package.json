@@ -1,0 +1,16 @@
+{
+  "name": "@card-32/e2e",
+  "version": "0.0.0",
+  "description": "End-to-end tests: four real browsers playing against the real server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.65.2",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

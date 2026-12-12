@@ -1,0 +1,147 @@
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "tailwindcss";
+
+/*
+ * A card room at night: green-black panels around a green felt table.
+ * Mint means you and go (your turn, your seat, the main action); coral only means lost points.
+ */
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: #0b1512;
+  --color-panel: #13221d;
+  --color-raised: #1a2e27;
+  --color-line: #284139;
+  --color-line-soft: #22382f;
+  --color-fg: #eaf2ee;
+  --color-soft: #c9d8d1;
+  --color-muted: #9bb1a8;
+  --color-pip: #4e6b60;
+
+  --color-accent: #34d399;
+  --color-accent-soft: #8bebc6;
+  --color-primary: #019267;
+  --color-coral: #f0715a;
+  --color-gold: #f2c14e;
+  --color-sky: #5ab4f0;
+  --color-lavender: #b49cff;
+
+  --color-felt: #0f4636;
+  --color-felt-edge: #0a2c22;
+  --color-card: #fafaf7;
+  --color-ink: #0b1512;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ground font-sans text-fg antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The table: green felt with a darker rim, lit from the middle. */
+@utility felt {
+  background:
+    radial-gradient(ellipse at center, rgb(255 255 255 / 0.08), transparent 65%), var(--color-felt);
+  box-shadow:
+    inset 0 0 0 10px var(--color-felt-edge),
+    inset 0 0 70px rgb(0 0 0 / 0.5),
+    0 24px 48px rgb(0 0 0 / 0.45);
+}
+
+/* Card backs: a deep green lattice inside a light border. */
+@utility card-back {
+  background-color: #12523f;
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 1.5px, transparent 1.5px 7px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.22) 0 1.5px, transparent 1.5px 7px);
+  box-shadow:
+    inset 0 0 0 3px var(--color-fg),
+    0 3px 8px rgb(0 0 0 / 0.4);
+}
+
+/* Motion that answers game events: a card arriving, a trick revealing, the winner lifting. */
+@keyframes card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+}
+@keyframes winner-lift {
+  to {
+    transform: translateY(-10px) scale(1.06);
+    box-shadow:
+      0 0 0 3px var(--color-accent),
+      0 14px 24px rgb(0 0 0 / 0.5);
+  }
+}
+@keyframes countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@utility winner-glow {
+  transform: translateY(-10px) scale(1.06);
+  box-shadow:
+    0 0 0 3px var(--color-accent),
+    0 14px 24px rgb(0 0 0 / 0.5);
+}
+
+@utility animate-card-arrive {
+  animation: card-arrive 180ms ease-out;
+}
+@utility animate-winner {
+  animation: winner-lift 260ms 420ms ease-out forwards;
+}
+/* A bar that empties over `--countdown-ms`. */
+@utility animate-countdown {
+  transform-origin: left;
+  animation: countdown var(--countdown-ms, 5000ms) linear forwards;
+}
+
+.flip {
+  perspective: 600px;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 420ms ease;
+}
+.flip[data-revealed="true"] .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.flip-face-front {
+  transform: rotateY(180deg);
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must override every animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override every animation */
