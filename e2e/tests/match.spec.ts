@@ -11,6 +11,7 @@ import {
   letIn,
   newPlayer,
   type Player,
+  pickOption,
   standings,
   table,
 } from "./players";
@@ -66,11 +67,16 @@ test("four players join, play a full hand, and see the same final standings", as
   }
 
   // ── Short match: 1 hand, 1 s trick reveal ───────────────────────────────────────────
-  await host.page.getByRole("button", { name: "Settings" }).click();
-  await host.page.getByLabel("Hands per match").selectOption("1");
-  await host.page.getByLabel("Time to show a finished trick").selectOption("1000");
-  await host.page.getByRole("button", { name: "Save settings" }).click();
-  await expect(host.page.getByText("1 hand per match.")).toBeVisible();
+  // Settings are saved as they change; wait for each change to come back from the server.
+  for (let hands = 4; hands >= 1; hands -= 1) {
+    await host.page.getByRole("button", { name: "Fewer hands" }).click();
+    await expect(
+      host.page.getByRole("status", {
+        name: `${hands} ${hands === 1 ? "hand" : "hands"} per match`,
+      }),
+    ).toBeVisible();
+  }
+  await pickOption(host.page, "1s");
   await host.page.getByRole("button", { name: "Start match" }).click();
 
   // ── Each player sees only their own 8 cards, and together they are the whole deck ──
@@ -137,7 +143,7 @@ test("four players join, play a full hand, and see the same final standings", as
   for (const player of everyone) {
     const final = standings(player.page);
     await expect(final).toBeVisible();
-    const rows = await final.getByRole("listitem").allInnerTexts();
+    const rows = await final.locator("tbody tr").allInnerTexts();
     expect(rows).toHaveLength(4);
     // Each player sees themselves as "You"; normalise so the tables can be compared.
     tables.push(rows.map((row) => row.replace("You", player.nickname).replace(/\s+/g, " ")));

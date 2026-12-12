@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGame } from "../../store/gameStore";
@@ -16,6 +16,13 @@ const actions = await import("../../net/actions");
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useGame.setState({ joinRequests: [] });
+});
+
+const request = (requestId: string, nickname: string) => ({
+  requestId,
+  nickname,
+  expiresAt: new Date(Date.now() + 20_000).toISOString(),
 });
 
 describe("WaitingRoom", () => {
@@ -54,21 +61,55 @@ describe("WaitingRoom", () => {
     expect(screen.queryByRole("button", { name: "Start match" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
     expect(screen.getByText("Everyone is here. Waiting for alice to start.")).toBeInTheDocument();
+    expect(screen.getByText("Only the host can change these.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "More hands" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: /Show in the open rooms list/ })).toBeDisabled();
+  });
+
+  it("saves each setting as soon as the host changes it", async () => {
+    const user = userEvent.setup();
+    render(<WaitingRoom room={roomView("p-alice", { members: 2 })} playerId="p-alice" />);
+    expect(screen.getByRole("status", { name: "5 hands per match" })).toHaveTextContent("5");
+
+    await user.click(screen.getByRole("button", { name: "Fewer hands" }));
+    expect(actions.updateSettings).toHaveBeenCalledWith({ handsPerMatch: 4 });
+    await user.click(screen.getByRole("radio", { name: "1s" }));
+    expect(actions.updateSettings).toHaveBeenCalledWith({ revealDelayMs: 1000 });
+    await user.click(screen.getByRole("switch", { name: /Let players in without asking/ }));
+    expect(actions.updateSettings).toHaveBeenCalledWith({ autoAcceptJoinRequests: true });
+  });
+
+  it("offers an invite link while seats are open", () => {
+    render(<WaitingRoom room={roomView("p-alice", { members: 3 })} playerId="p-alice" />);
+    expect(screen.getByLabelText("Invite link")).toHaveValue(
+      `${window.location.origin}/join/ABC234`,
+    );
+  });
+
+  it("shows each join request in the open seat it would take", async () => {
+    const user = userEvent.setup();
+    useGame.setState({ joinRequests: [request("r1", "erin")] });
+    render(<WaitingRoom room={roomView("p-alice", { members: 2 })} playerId="p-alice" />);
+
+    const seats = screen.getByRole("list", { name: "Seats" });
+    const erin = within(seats).getByRole("group", { name: "erin wants to join" });
+    // The other open seat is still open.
+    expect(within(seats).getAllByText("Open seat")).toHaveLength(1);
+    await user.click(within(erin).getByRole("button", { name: "Let in" }));
+    expect(actions.respondJoin).toHaveBeenCalledWith("r1", true);
+  });
+
+  it("shows join requests only to the host", () => {
+    useGame.setState({ joinRequests: [request("r1", "erin")] });
+    render(<WaitingRoom room={roomView("p-bob", { members: 2 })} playerId="p-bob" />);
+    expect(screen.queryByRole("group", { name: "erin wants to join" })).not.toBeInTheDocument();
   });
 });
 
 describe("JoinRequests", () => {
   it("lets the host answer each request", async () => {
     const user = userEvent.setup();
-    useGame.setState({
-      joinRequests: [
-        {
-          requestId: "r1",
-          nickname: "erin",
-          expiresAt: new Date(Date.now() + 20_000).toISOString(),
-        },
-      ],
-    });
+    useGame.setState({ joinRequests: [request("r1", "erin")] });
     render(<JoinRequests />);
     expect(screen.getByText(/wants to join/)).toHaveTextContent("erin wants to join.");
     expect(screen.getByText(/Declined automatically in 2\ds/)).toBeInTheDocument();

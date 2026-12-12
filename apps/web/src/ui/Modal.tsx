@@ -39,7 +39,7 @@ export function Modal({ open, title, onClose, children, className = "" }: ModalP
         // A click on the backdrop lands on the dialog element itself.
         if (event.target === event.currentTarget) onClose?.();
       }}
-      className={`m-auto w-[min(92vw,28rem)] rounded-xl border border-zinc-700 bg-zinc-900 p-6 text-zinc-100 shadow-2xl backdrop:bg-black/60 ${className}`}
+      className={`m-auto w-[min(92vw,28rem)] rounded-2xl border border-line bg-panel p-6 text-fg shadow-2xl backdrop:bg-black/70 ${className}`}
     >
       {open ? (
         <>

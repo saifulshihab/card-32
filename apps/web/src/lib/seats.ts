@@ -11,7 +11,7 @@ export function tablePosition(seat: Seat, viewerSeat: Seat): TablePosition {
 }
 
 /** A stable colour per player for chat names, so a player keeps their colour. */
-const NAME_COLOURS = ["#f87171", "#5ac8fa", "#4cd964", "#f1c40f", "#bb86fc", "#ff7eb6"];
+const NAME_COLOURS = ["#f0715a", "#5ab4f0", "#34d399", "#f2c14e", "#b49cff", "#ff8fc0"];
 
 export function nameColour(playerId: string): string {
   let hash = 0;

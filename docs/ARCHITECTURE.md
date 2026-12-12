@@ -269,6 +269,7 @@ interface MatchView {
   lastTrickWinner: Seat | null;
   playedThisHand: Card[]; // completed tricks only; the trick in progress is face down
   lastHand: HandResult | null; // for the summary screen
+  history: HandResult[]; // every finished hand, for the final standings
   standings: Standing[] | null; // set when matchComplete
 }
 ```
@@ -298,7 +299,7 @@ A **session** is an anonymous identity: `{ sessionId, playerId, nickname, tokenH
 4. **One live socket per session.** A newer connection with the same token takes over; the older socket gets `session:replaced` and is disconnected. (Duplicating a browser tab copies `sessionStorage`, so this case is real.)
 5. Sessions that aren't in a room expire 30 minutes after their last socket disconnects.
 
-Nickname rules (in `protocol`): 3–12 characters, `[A-Za-z0-9_]`, unique within a room (case-insensitive). `session:rename` is allowed only when not in a room.
+Nickname rules (in `protocol`): 3–12 characters, `[A-Za-z0-9_]`, unique within a room (case-insensitive). `session:rename` and `session:end` (sign out) are allowed only when not in a room; the lobby header offers both.
 
 ### 6.2 Rooms
 
@@ -484,6 +485,7 @@ The web client wraps this in `request(event, payload)` using `emitWithAck` with 
 | Event                 | Payload                                | Who                                      | Ack data                                                                    |
 | --------------------- | -------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------- |
 | `session:rename`      | `{ nickname }`                         | not in a room                            | `{ nickname }`                                                              |
+| `session:end`         | `{}`                                   | not in a room                            | `null`; ends the session (sign out) and withdraws any join request          |
 | `lobby:subscribe`     | `{}`                                   | any                                      | `RoomSummary[]`                                                             |
 | `chat:global`         | `{ text }`                             | any                                      | —                                                                           |
 | `room:create`         | `{ settings?: Partial<RoomSettings> }` | not in a room                            | `{ code }`                                                                  |
@@ -587,8 +589,14 @@ Components read from the store with selectors and call actions in `net/` (e.g. `
 - Other seats: name, connection state, card count (face-down), bid, tricks won, score.
 - Turn indicator; "waiting for X to reconnect" during grace.
 - `trickComplete`: the four cards flip and the winner is highlighted (the existing FlipCard animation).
-- Bid dialog during `bidding` on your turn, showing your hand and the bids so far.
-- Hand summary and final standings screens from `lastHand` and `standings`.
+- While players bid, the middle of the table shows the bids so far and who bids next. On your turn a bid panel replaces your hand under the table (not a dialog, so the table stays in view), with your strongest cards outlined and what each bid scores.
+- Hand summary on the table from `lastHand`; final standings as a full screen from `standings` and `history` (every hand's points).
+
+### Waiting room
+
+- Invite link `/join/:code`: opening it picks a nickname if needed, then asks the host for a seat.
+- Join requests show in the open seat they would take; during a match they float in a corner.
+- Match settings are edited on the page and saved as they change (host only; others see them read-only).
 
 ### Reconnect
 

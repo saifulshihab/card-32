@@ -67,13 +67,26 @@ describe("GameTable", () => {
     const state = newMatch();
     renderTable(turnPlayer(state), state);
 
-    const dialog = screen.getByRole("dialog", { name: "How many tricks will you win?" });
-    expect(within(dialog).getByText("You bid first this hand.")).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Pick a number" })).toBeDisabled();
+    // The table stays in view: it says nobody has bid and that you bid first.
+    expect(
+      screen.getByText(/^No bids yet\. You bid next, then \w+, then \w+, then \w+\.$/),
+    ).toBeInTheDocument();
+    const panel = screen.getByRole("region", { name: "How many tricks will you win?" });
+    expect(within(panel).getByRole("button", { name: "Pick a number" })).toBeDisabled();
 
-    await user.click(within(dialog).getByRole("radio", { name: "3" }));
-    await user.click(within(dialog).getByRole("button", { name: "Bid 3" }));
+    await user.click(within(panel).getByRole("radio", { name: /^3/ }));
+    expect(within(panel).getByText(/The table would then total 3 of 8\./)).toBeInTheDocument();
+    await user.click(within(panel).getByRole("button", { name: "Bid 3" }));
     expect(actions.bid).toHaveBeenCalledWith(3);
+  });
+
+  it("shows other players the bids so far while someone else bids", () => {
+    const state = act(newMatch(), { type: "bid", value: 2 });
+    const viewer = state.seats.find((p) => p !== turnPlayer(state)) as string;
+    renderTable(viewer, state);
+    expect(screen.queryByRole("region", { name: "How many tricks will you win?" })).toBeNull();
+    expect(screen.getByText("Bids so far")).toBeInTheDocument();
+    expect(screen.getByText(/^\w+ bid 2\. /)).toBeInTheDocument();
   });
 
   it("keeps played cards face down until the fourth card is played", () => {
@@ -114,7 +127,16 @@ describe("GameTable", () => {
     }
     renderTable(state.seats[0], state);
     const standings = screen.getByRole("region", { name: "Final standings" });
-    expect(within(standings).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(standings).getByRole("heading", { level: 2 })).toHaveTextContent(
+      /(wins|tie) with -?\d+ points?$/,
+    );
+    // One row per player, one column per hand, then the total.
+    expect(
+      within(standings)
+        .getAllByRole("columnheader")
+        .map((th) => th.textContent),
+    ).toEqual(["Player", "Hand 1", "Hand 2", "Total"]);
+    expect(within(standings).getAllByRole("row")).toHaveLength(5);
     expect(within(standings).getByRole("button", { name: "Play again" })).toBeInTheDocument();
   });
 });

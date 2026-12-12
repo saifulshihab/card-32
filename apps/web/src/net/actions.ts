@@ -1,8 +1,8 @@
 // Everything the player can do. Components call these; they never touch the socket.
 import type { RoomSettingsPatch } from "@card-32/protocol";
-import { leaveRoom, useGame } from "../store/gameStore";
-import { connect, request } from "./client";
-import { createSession, loadToken, saveToken } from "./sessionApi";
+import { leaveRoom, signedOut, useGame } from "../store/gameStore";
+import { connect, disconnect, RequestError, request } from "./client";
+import { clearToken, createSession, loadToken, saveToken } from "./sessionApi";
 
 /** Reconnects with a token saved in this tab, if there is one. */
 export function resumeSession(): void {
@@ -14,6 +14,30 @@ export async function startSession(nickname: string): Promise<void> {
   const { token } = await createSession(nickname);
   saveToken(token);
   connect(token);
+}
+
+/** Changes your nickname. Only outside a room, with no join request waiting. */
+export async function rename(nickname: string): Promise<void> {
+  const result = await request("session:rename", { nickname });
+  const session = useGame.getState().session;
+  if (session) useGame.setState({ session: { ...session, nickname: result.nickname } });
+}
+
+/**
+ * Signs out: the server ends the session (withdrawing any join request) and this tab forgets
+ * it. If the server can't be reached, the tab still signs out; the session expires on its own.
+ */
+export async function signOut(): Promise<void> {
+  try {
+    await request("session:end", {});
+  } catch (error) {
+    const unreachable =
+      error instanceof RequestError && (error.code === "OFFLINE" || error.code === "TIMEOUT");
+    if (!unreachable) throw error;
+  }
+  disconnect();
+  clearToken();
+  useGame.setState(signedOut());
 }
 
 export async function subscribeLobby(): Promise<void> {

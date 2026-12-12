@@ -97,6 +97,13 @@ export function connect(token: string): void {
   });
 }
 
+/** Closes the connection on purpose (signing out), without a "reconnecting" state. */
+export function disconnect(): void {
+  socket?.removeAllListeners();
+  socket?.disconnect();
+  socket = null;
+}
+
 /** Sends a client event. Resolves with the result, or throws a RequestError. */
 export async function request<E extends ClientEventName>(
   event: E,

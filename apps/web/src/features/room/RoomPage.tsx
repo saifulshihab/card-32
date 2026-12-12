@@ -1,31 +1,109 @@
+import { type MatchView, TRICKS_PER_HAND } from "@card-32/engine";
 import type { RoomView } from "@card-32/protocol";
-import { Copy, LogOut, MessageSquare, X } from "lucide-react";
+import { Copy, LogOut, MessageCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Navigate, useParams } from "react-router";
 import { leave, sendRoomChat } from "../../net/actions";
 import { showError } from "../../net/client";
 import { useGame } from "../../store/gameStore";
-import { Button } from "../../ui/Button";
+import { Button, IconButton } from "../../ui/Button";
 import { Modal } from "../../ui/Modal";
 import { StatusDot } from "../../ui/StatusDot";
 import { ChatPanel } from "../chat/ChatPanel";
 import { GameTable } from "../game/GameTable";
+import { currentTrickNumber, tricksPlayed } from "../game/model";
 import { JoinRequests } from "./JoinRequests";
 import { WaitingRoom } from "./WaitingRoom";
 
-function RoomChat() {
+/** Where the match is: hand, trick, and a dot per trick (won, in play, still to come). */
+function MatchProgress({ match }: { match: MatchView }) {
+  const done = tricksPlayed(match);
+  const current = currentTrickNumber(match);
+  const showTricks = match.phase === "playing" || match.phase === "trickComplete";
+  return (
+    <div className="order-last flex w-full items-center gap-5 pb-1 text-muted text-sm sm:order-none sm:w-auto sm:pb-0 sm:text-[15px]">
+      <span>
+        Hand <b className="text-fg">{match.handNumber}</b> of {match.handsPerMatch}
+      </span>
+      {match.phase === "bidding" ? (
+        <span className="rounded-full bg-raised px-3 py-0.5 font-semibold text-fg">Bidding</span>
+      ) : null}
+      {showTricks ? (
+        <span className="flex items-center gap-2.5">
+          <span>
+            Trick <b className="text-fg">{current}</b> of {TRICKS_PER_HAND}
+          </span>
+          <span
+            className="hidden gap-1.5 sm:flex"
+            role="img"
+            aria-label={`${done} ${done === 1 ? "trick" : "tricks"} played`}
+          >
+            {Array.from({ length: TRICKS_PER_HAND }, (_, i) => (
+              <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: dots are positions, not items
+                key={i}
+                className={`size-3 rounded-full ${
+                  i < done
+                    ? "bg-accent"
+                    : i === current - 1
+                      ? "border-2 border-fg"
+                      : "border-2 border-[#3a554b]"
+                }`}
+              />
+            ))}
+          </span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function RoomChat({ onClose }: { onClose: () => void }) {
   const messages = useGame((s) => s.chat.room);
   const playerId = useGame((s) => s.session?.playerId);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <ChatPanel
-      title="Room chat"
-      messages={messages}
-      onSend={sendRoomChat}
-      emptyText="Only the players in this room can read this chat."
-      playerId={playerId}
-    />
+    <div className="fixed inset-0 z-40 flex justify-end">
+      {/* A pointer shortcut; Escape and the Close button do the same. */}
+      <div aria-hidden onClick={onClose} className="hidden flex-1 bg-black/50 sm:block" />
+      <div className="animate-card-arrive flex w-full flex-col border-line bg-panel shadow-2xl sm:w-96 sm:border-l">
+        <div className="flex justify-end border-line border-b p-1.5">
+          <Button variant="ghost" onClick={onClose} autoFocus>
+            <X className="size-4" aria-hidden /> Close chat
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1">
+          <ChatPanel
+            title="Room chat"
+            messages={messages}
+            onSend={sendRoomChat}
+            emptyText="Only the players in this room can read this chat."
+            playerId={playerId}
+          />
+        </div>
+      </div>
+    </div>
   );
+}
+
+/** Messages from others that arrived while the chat was closed. */
+function useUnread(open: boolean): number {
+  const messages = useGame((s) => s.chat.room);
+  const playerId = useGame((s) => s.session?.playerId);
+  const [seen, setSeen] = useState(messages.length);
+  useEffect(() => {
+    if (open || messages.length < seen) setSeen(messages.length);
+  }, [open, messages.length, seen]);
+  return messages.slice(seen).filter((m) => m.from.playerId !== playerId).length;
 }
 
 function RoomScreen({ room, playerId }: { room: RoomView; playerId: string }) {
@@ -33,6 +111,7 @@ function RoomScreen({ room, playerId }: { room: RoomView; playerId: string }) {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const unread = useUnread(chatOpen);
   const [resultsDismissed, setResultsDismissed] = useState(false);
   const finished = room.match?.phase === "matchComplete";
   const midMatch = room.status === "playing";
@@ -59,65 +138,66 @@ function RoomScreen({ room, playerId }: { room: RoomView; playerId: string }) {
   };
 
   const showTable = room.match !== null && !(finished && resultsDismissed);
+  const chatLabel = unread > 0 ? `Chat, ${unread} unread` : "Chat";
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex items-center justify-between gap-3 bg-zinc-800 px-4 py-2 shadow">
-        <div className="flex items-center gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 border-line border-b bg-panel px-2 sm:px-5 sm:py-2.5">
+        <div className="flex items-center gap-1.5 pl-1.5 sm:gap-2.5 sm:pl-0">
           <StatusDot online={connected} label={connected ? "Connected" : "Reconnecting"} />
           <button
             type="button"
             onClick={copyCode}
-            className="flex items-center gap-2 rounded px-2 py-1 font-bold tracking-wider hover:bg-zinc-700"
+            className="flex min-h-11 items-center gap-2 rounded-md px-2 font-extrabold text-lg tracking-[2px] hover:bg-raised"
             aria-label={`Room code ${room.code}. Copy`}
           >
-            {room.code} <Copy className="size-3.5 text-zinc-400" aria-hidden />
+            {room.code} <Copy className="size-4 text-muted" aria-hidden />
           </button>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" className="xl:hidden" onClick={() => setChatOpen(true)}>
-            <MessageSquare className="size-4" aria-hidden /> Chat
-          </Button>
-          <Button variant="ghost" onClick={() => setConfirmLeave(true)}>
-            <LogOut className="size-4" aria-hidden /> Leave room
-          </Button>
+        {showTable && room.match && !finished ? <MatchProgress match={room.match} /> : null}
+        <div className="flex items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setChatOpen(true)}
+            aria-label={chatLabel}
+            className="relative flex min-h-11 items-center gap-2 rounded-[10px] px-3 font-semibold text-[15px] hover:bg-raised sm:border sm:border-line sm:bg-raised sm:px-3.5 sm:hover:border-pip"
+          >
+            <MessageCircle className="size-5 sm:size-[18px]" aria-hidden />
+            <span className="hidden sm:inline">Chat</span>
+            {unread > 0 ? (
+              <span
+                aria-hidden
+                className="absolute top-1 right-0.5 min-w-4 rounded-full bg-accent px-1 text-center font-bold text-[10px] text-ink leading-4 sm:static sm:min-w-5 sm:px-1.5 sm:text-xs sm:leading-5"
+              >
+                {unread}
+              </span>
+            ) : null}
+          </button>
+          <IconButton label="Leave room" onClick={() => setConfirmLeave(true)}>
+            <LogOut className="size-5" aria-hidden />
+          </IconButton>
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          {showTable && room.match ? (
-            <GameTable
-              room={room}
-              match={room.match}
-              onDismissResults={() => setResultsDismissed(true)}
-            />
-          ) : (
-            <WaitingRoom room={room} playerId={playerId} />
-          )}
-        </main>
-        <aside className="hidden w-80 border-zinc-900 border-l-4 xl:block">
-          <RoomChat />
-        </aside>
-      </div>
+      <main className="min-h-0 flex-1 overflow-y-auto">
+        {showTable && room.match ? (
+          <GameTable
+            room={room}
+            match={room.match}
+            onDismissResults={() => setResultsDismissed(true)}
+          />
+        ) : (
+          <WaitingRoom room={room} playerId={playerId} />
+        )}
+      </main>
 
-      {chatOpen ? (
-        <div className="fixed inset-0 z-40 flex flex-col bg-zinc-900 xl:hidden">
-          <div className="flex justify-end bg-zinc-800 p-2">
-            <Button variant="ghost" onClick={() => setChatOpen(false)}>
-              <X className="size-4" aria-hidden /> Close chat
-            </Button>
-          </div>
-          <div className="min-h-0 flex-1">
-            <RoomChat />
-          </div>
-        </div>
-      ) : null}
+      {chatOpen ? <RoomChat onClose={() => setChatOpen(false)} /> : null}
 
-      {room.youAreHost ? <JoinRequests /> : null}
+      {/* In the waiting room, requests sit in the open seats instead. */}
+      {room.youAreHost && showTable ? <JoinRequests /> : null}
 
       <Modal open={confirmLeave} title="Leave this room?" onClose={() => setConfirmLeave(false)}>
-        <p className="mb-6 text-sm text-zinc-300">
+        <p className="mb-6 text-soft text-sm">
           {midMatch
             ? "The match will end for everyone, and you'll lose your seat."
             : "You'll lose your seat. You can ask to join again later."}
@@ -145,12 +225,12 @@ export function RoomPage() {
     return connection === "idle" ? (
       <Navigate to="/play" replace />
     ) : (
-      <p className="grid h-dvh place-items-center text-zinc-400">Connecting…</p>
+      <p className="grid h-dvh place-items-center text-muted">Connecting…</p>
     );
   }
   if (room && room.code === code) return <RoomScreen room={room} playerId={session.playerId} />;
   if (session.roomCode === code) {
-    return <p className="grid h-dvh place-items-center text-zinc-400">Joining room {code}…</p>;
+    return <p className="grid h-dvh place-items-center text-muted">Joining room {code}…</p>;
   }
   return <Navigate to={room ? `/room/${room.code}` : "/play"} replace />;
 }

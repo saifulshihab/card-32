@@ -1,12 +1,35 @@
 import { DECK_SIZE } from "@card-32/engine";
 import { type HTMLAttributes, useEffect, useState } from "react";
 
-export type CardSize = "sm" | "md" | "lg";
+/** `hand` is smaller on phones, so eight overlapping cards fit across the screen. */
+export type CardSize = "sm" | "md" | "lg" | "hand" | "xl";
 
-const sizes: Record<CardSize, { box: string; numeral: string; corner: string }> = {
-  sm: { box: "h-12 w-8 rounded", numeral: "text-base", corner: "hidden" },
-  md: { box: "h-20 w-14 rounded-md", numeral: "text-2xl", corner: "text-[10px]" },
-  lg: { box: "h-28 w-20 rounded-lg", numeral: "text-4xl", corner: "text-xs" },
+const sizes: Record<CardSize, { box: string; numeral: string; corner: string; bar: string }> = {
+  sm: { box: "h-[42px] w-[30px] rounded", numeral: "text-sm", corner: "hidden", bar: "hidden" },
+  md: {
+    box: "h-20 w-14 rounded-lg",
+    numeral: "text-[28px]",
+    corner: "top-1 left-1.5 text-[10px]",
+    bar: "inset-x-1.5 bottom-1.5 h-[3px]",
+  },
+  lg: {
+    box: "h-28 w-20 rounded-[10px]",
+    numeral: "text-[40px] tracking-tight",
+    corner: "top-1.5 left-2 text-xs",
+    bar: "inset-x-2 bottom-2 h-1",
+  },
+  hand: {
+    box: "h-[92px] w-16 rounded-[9px] sm:h-28 sm:w-20 sm:rounded-[10px]",
+    numeral: "text-[30px] sm:text-[40px] sm:tracking-tight",
+    corner: "top-1 left-1.5 text-xs sm:top-1.5 sm:left-2",
+    bar: "inset-x-1.5 bottom-1.5 h-[3px] sm:inset-x-2 sm:bottom-2 sm:h-1",
+  },
+  xl: {
+    box: "h-32 w-[92px] rounded-xl",
+    numeral: "text-5xl tracking-tight",
+    corner: "top-2 left-2.5 text-sm",
+    bar: "inset-x-2.5 bottom-2.5 h-[5px]",
+  },
 };
 
 interface CardFaceProps extends HTMLAttributes<HTMLDivElement> {
@@ -22,17 +45,12 @@ export function CardFace({ value, size = "md", className = "", ...props }: CardF
   const s = sizes[size];
   return (
     <div
-      className={`relative flex select-none items-center justify-center bg-card text-ink shadow-md ${s.box} ${className}`}
+      className={`relative flex select-none items-center justify-center bg-card text-ink shadow-[0_6px_16px_rgb(0_0_0/0.45)] ${s.box} ${className}`}
       {...props}
     >
-      <span className={`absolute top-1 left-1.5 font-semibold tabular leading-none ${s.corner}`}>
-        {value}
-      </span>
+      <span className={`absolute font-bold tabular leading-none ${s.corner}`}>{value}</span>
       <span className={`font-extrabold tabular leading-none ${s.numeral}`}>{value}</span>
-      <span
-        aria-hidden
-        className="absolute right-1.5 bottom-1.5 left-1.5 h-1 overflow-hidden rounded-full bg-zinc-200"
-      >
+      <span aria-hidden className={`absolute overflow-hidden rounded-full bg-[#e2e8e4] ${s.bar}`}>
         <span
           className="block h-full rounded-full bg-primary"
           style={{ width: `${(value / DECK_SIZE) * 100}%` }}
@@ -43,12 +61,7 @@ export function CardFace({ value, size = "md", className = "", ...props }: CardF
 }
 
 export function CardBack({ size = "md", className = "" }: { size?: CardSize; className?: string }) {
-  return (
-    <div
-      aria-hidden
-      className={`card-back border border-white/20 shadow-md ${sizes[size].box} ${className}`}
-    />
-  );
+  return <div aria-hidden className={`card-back ${sizes[size].box} ${className}`} />;
 }
 
 /**

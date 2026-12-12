@@ -3,6 +3,7 @@ import { DndContext } from "@dnd-kit/core";
 import { render, act as rtlAct, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, bidAll, newMatch, roomView } from "../../test/fixtures";
+import { seatInfos } from "./model";
 import { TrickArea, trickTimeline } from "./TrickArea";
 
 const allowedDelays: number[] = [];
@@ -29,17 +30,27 @@ function tableView(cardsPlayed: number) {
   for (let i = 0; i < cardsPlayed; i += 1) {
     state = act(state, { type: "play", card: state.hands[state.turn][0] as number });
   }
-  const view = roomView(state.seats[0], { match: state }).match;
-  if (!view) throw new Error("expected a match");
-  return view;
+  const room = roomView(state.seats[0], { match: state });
+  if (!room.match) throw new Error("expected a match");
+  return { match: room.match, seats: seatInfos(room, room.match) };
 }
 
 const renderTable = (cardsPlayed: number) =>
   render(
     <DndContext>
-      <TrickArea match={tableView(cardsPlayed)} canDrop={false} revealDelayMs={2000} />
+      <TrickArea {...tableView(cardsPlayed)} canDrop={false} revealDelayMs={2000} />
     </DndContext>,
   );
+
+describe("TrickArea while a trick is played", () => {
+  it("keeps a place for each player who still has to play", () => {
+    renderTable(1);
+    expect(screen.getAllByText("Face-down card")).toHaveLength(1);
+    // Three empty places: two named opponents and yours, unless you already played.
+    const table = screen.getByRole("region", { name: "Cards on the table" });
+    expect(table.querySelectorAll("[aria-hidden].border-dashed")).toHaveLength(3);
+  });
+});
 
 describe("TrickArea finishing a trick", () => {
   afterEach(() => {

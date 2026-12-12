@@ -11,7 +11,7 @@ interface FormValues {
 }
 
 /** Same rules as the server: the schema comes from the shared protocol package. */
-export function NicknameForm() {
+export function NicknameForm({ invite = null }: { invite?: string | null }) {
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
@@ -32,11 +32,23 @@ export function NicknameForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="flex w-full max-w-sm flex-col gap-5 rounded-xl bg-zinc-800 p-7 shadow-xl"
+      className="flex w-full max-w-sm flex-col gap-5 rounded-2xl border border-line bg-panel p-7 shadow-2xl"
     >
       <div>
-        <h1 className="font-extrabold text-2xl">Choose a nickname</h1>
-        <p className="mt-1 text-sm text-zinc-400">Other players will see this name at the table.</p>
+        <h1 className="font-extrabold text-[26px] tracking-tight">
+          {invite ? (
+            <>
+              Join room <span className="tracking-[2px]">{invite}</span>
+            </>
+          ) : (
+            "Choose a nickname"
+          )}
+        </h1>
+        <p className="mt-1 text-muted text-sm">
+          {invite
+            ? "Pick a nickname, and the host will be asked to let you in."
+            : "Other players will see this name at the table."}
+        </p>
       </div>
       <TextField
         label="Nickname"
@@ -46,7 +58,7 @@ export function NicknameForm() {
         hint="3 to 12 letters, numbers or _"
         {...register("nickname")}
       />
-      <Button type="submit" variant="primary" busy={isSubmitting}>
+      <Button type="submit" variant="primary" size="lg" busy={isSubmitting}>
         Continue
       </Button>
     </form>

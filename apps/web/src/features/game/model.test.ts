@@ -3,7 +3,18 @@ import type { RoomView } from "@card-32/protocol";
 import { describe, expect, it } from "vitest";
 import { nameColour, tablePosition } from "../../lib/seats";
 import { act, bidAll, newMatch, roomView, turnPlayer } from "../../test/fixtures";
-import { currentTrickNumber, formatPoints, isMyTurn, seatInfos, statusLine } from "./model";
+import {
+  biddingOrder,
+  bidResult,
+  bidsSoFar,
+  currentTrickNumber,
+  formatPoints,
+  formatScore,
+  isMyTurn,
+  isTopCard,
+  seatInfos,
+  statusLine,
+} from "./model";
 
 /** The match in a room view; fails the test if there is none. */
 function matchOf(room: RoomView) {
@@ -69,6 +80,14 @@ describe("statusLine", () => {
     expect(statusLine(matchOf(room), seatInfos(room, matchOf(room)))).toMatch(/lost connection/);
   });
 
+  it("tells you on your turn how many more tricks your bid needs", () => {
+    const match = bidAll(newMatch(), 3);
+    const room = roomView(turnPlayer(match), { match });
+    expect(statusLine(matchOf(room), seatInfos(room, matchOf(room)))).toBe(
+      "Your turn. You have 0 of the 3 tricks you bid: 3 more to make it.",
+    );
+  });
+
   it("names the trick winner, and the viewer as 'You'", () => {
     let match = bidAll(newMatch());
     for (let i = 0; i < 4; i += 1)
@@ -76,6 +95,35 @@ describe("statusLine", () => {
     const winner = match.seats[match.lastTrickWinner as Seat];
     const room = roomView(winner, { match });
     expect(statusLine(matchOf(room), seatInfos(room, matchOf(room)))).toBe("You take the trick.");
+  });
+});
+
+describe("bidding", () => {
+  it("lists the bids made and who bids next, in turn order", () => {
+    // Bidding starts left of the dealer; seat 1 here, so alice (seat 0) bids last.
+    let match = newMatch();
+    const first = match.turn;
+    match = act(match, { type: "bid", value: 2 });
+    const room = roomView("p-alice", { match });
+    const seats = seatInfos(room, matchOf(room));
+    const name = (seat: number) => seats.find((s) => s.seat === seat)?.nickname;
+
+    expect(bidsSoFar(matchOf(room), seats)).toBe(`${name(first)} bid 2.`);
+    const rest = [1, 2, 3].map((i) => (first + i) % 4);
+    const names = rest.map((seat) => (seat === 0 ? "you" : name(seat)));
+    expect(biddingOrder(matchOf(room), seats)).toBe(
+      `${names[0] === "you" ? "You bid" : `${names[0]} bids`} next, then ${names[1]}, then ${names[2]}.`,
+    );
+  });
+
+  it("calls 25 to 32 the top cards", () => {
+    expect([24, 25, 32].map(isTopCard)).toEqual([false, true, true]);
+  });
+
+  it("describes how a bid went", () => {
+    expect(bidResult(3, 3)).toEqual({ made: true, label: "Made" });
+    expect(bidResult(3, 4)).toEqual({ made: true, label: "Made +1" });
+    expect(bidResult(3, 1)).toEqual({ made: false, label: "Missed by 2" });
   });
 });
 
@@ -94,5 +142,6 @@ describe("helpers", () => {
 
   it("formats points with a real minus sign", () => {
     expect([formatPoints(32), formatPoints(-40), formatPoints(0)]).toEqual(["+32", "−40", "0"]);
+    expect([formatScore(73), formatScore(-10)]).toEqual(["73", "−10"]);
   });
 });

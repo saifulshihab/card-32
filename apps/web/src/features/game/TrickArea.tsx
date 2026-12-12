@@ -3,6 +3,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type TablePosition, tablePosition } from "../../lib/seats";
 import { TableCard } from "../../ui/PlayingCard";
+import type { SeatInfo } from "./model";
 
 export const TABLE_DROP_ID = "table";
 
@@ -52,10 +53,12 @@ const prefersReducedMotion = () =>
 
 export function TrickArea({
   match,
+  seats,
   canDrop,
   revealDelayMs,
 }: {
   match: MatchView;
+  seats: readonly SeatInfo[];
   canDrop: boolean;
   revealDelayMs: number;
 }) {
@@ -131,10 +134,35 @@ export function TrickArea({
       ref={setNodeRef}
       aria-label="Cards on the table"
       data-stage={resolved ? stage : undefined}
-      className={`grid size-64 grid-cols-3 grid-rows-3 place-items-center rounded-full transition sm:size-72 ${
-        canDrop ? "ring-2 ring-primary-strong/40 ring-dashed" : ""
-      } ${isOver ? "bg-primary/15 ring-primary-strong" : ""}`}
+      className={`grid size-64 grid-cols-3 grid-rows-3 place-items-center rounded-full border-2 border-dashed transition sm:size-75 ${
+        isOver ? "border-accent bg-accent/15" : canDrop ? "border-accent/70" : "border-accent/35"
+      }`}
     >
+      {/* Who still has to play this trick: an empty place in front of each of them. */}
+      {match.phase === "playing"
+        ? seats
+            .filter((s) => !match.trick.plays.some((p) => p.seat === s.seat))
+            .map((s) => (
+              <div
+                key={s.seat}
+                aria-hidden
+                className={`${slot[s.position]} grid h-20 w-14 place-items-center rounded-lg border-2 border-dashed text-center text-xs leading-tight ${
+                  s.isYou ? "border-accent font-semibold text-accent" : "border-fg/40 text-soft"
+                }`}
+              >
+                <span className="max-w-full truncate px-0.5">
+                  {s.isYou ? (
+                    <>
+                      Your
+                      <br /> card
+                    </>
+                  ) : (
+                    s.nickname
+                  )}
+                </span>
+              </div>
+            ))
+        : null}
       {match.trick.plays.map((p) => {
         const won = p.seat === winner;
         return (
@@ -162,9 +190,7 @@ export function TrickArea({
         );
       })}
       {match.trick.plays.length === 0 && canDrop ? (
-        <p className="col-start-2 row-start-2 text-center text-xs text-white/60">
-          Play a card here
-        </p>
+        <p className="col-start-2 row-start-2 text-center text-soft text-xs">Play a card here</p>
       ) : null}
     </section>
   );
