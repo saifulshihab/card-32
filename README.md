@@ -1,7 +1,5 @@
 # Card-32
 
-<img src="https://mir-cdn.behance.net/v1/rendition/project_modules/1400/57b721156406329.6366812712504.png" alt="screenshot" />
-
 The design, rules and protocol are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Development
@@ -41,6 +39,5 @@ If `pnpm dev` (or `npm run dev`) stops with `Unable to find package manager bina
 
 <a href="https://fontawesome.com/icons" title="Card 32 game icons">Icons from Font Awesome</a>
 <br />
-<a href="https://www.flaticon.com/free-icons/card-game" title="Card 32 game icons">Logo & favicon from Freepik - Flaticon</a>
 
-Copyright © 2022. All Rights Reserved by Saiful Islam Shihab.
+Copyright © 2026. All Rights Reserved by Saiful Islam Shihab.
